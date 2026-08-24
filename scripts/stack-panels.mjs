@@ -5,7 +5,7 @@ export function stackHeading(kind, label) {
 }
 
 export function receiptBindKey(cell, label) {
-  const rec = cell && cell.receipt;
+  const rec = cell && (cell.receipt || cell.glance);
   if (!rec) return '';
   return [
     String(label || ''),

@@ -1,3 +1,5 @@
+import { parsePromptVersion } from './cell-id.mjs';
+
 const PROMPT_LEVEL = /^[ABC]$/;
 const MODEL_ID = /^[a-z0-9][a-z0-9._-]{0,79}$/i;
 const EXPERIMENT_ID = /^[a-z0-9][a-z0-9._-]{0,79}$/;
@@ -15,15 +17,13 @@ export function votePromptId(experiment, level) {
 }
 
 export function parseVotePromptId(promptId) {
-  const value = String(promptId || '').trim();
-  const idx = value.lastIndexOf('-');
-  if (idx <= 0) return { experiment: '', level: '' };
-  const level = value.slice(idx + 1).toUpperCase();
-  const experiment = value.slice(0, idx).toLowerCase();
-  if (!EXPERIMENT_ID.test(experiment) || !PROMPT_LEVEL.test(level)) {
+  const parsed = parsePromptVersion(promptId);
+  if (!parsed.promptLevel) return { experiment: '', level: '' };
+  const experiment = String(parsed.benchmarkId || '').toLowerCase();
+  if (!EXPERIMENT_ID.test(experiment) || !PROMPT_LEVEL.test(parsed.promptLevel)) {
     return { experiment: '', level: '' };
   }
-  return { experiment, level };
+  return { experiment, level: parsed.promptLevel };
 }
 
 export function isVoteModelId(modelId) {
