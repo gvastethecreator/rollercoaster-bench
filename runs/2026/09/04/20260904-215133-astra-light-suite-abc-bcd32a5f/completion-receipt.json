@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "runId": "20260904-215133-astra-light-suite-abc-bcd32a5f",
+  "completedAt": "2026-09-05T02:31:40.709Z",
+  "status": "finalized",
+  "claimClass": "exploratory-n1",
+  "manifestSha256": "357f3fdd35225545d87928c87fbe2ea393ca0bd4ba66b425e9dde2e02976fc5b",
+  "suiteSha256": "7739585a481195b0b98c816555a195db625164b9d43f167dc77567d7f4e4af83",
+  "integrityManifestSha256": "d46eb481f55eb614a8b172a14b2f6f5cc143a4f904f0bf6e7b155a4184cbecd9",
+  "counts": {
+    "complete": 6,
+    "blocked": 3,
+    "unavailable": 0,
+    "failed": 0
+  },
+  "limitations": [
+    "Finalization certifies terminal bookkeeping and integrity, not output quality."
+  ]
+}
