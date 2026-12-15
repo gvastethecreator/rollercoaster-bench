@@ -26,7 +26,7 @@ export default defineConfig({
     },
   },
   fmt: {
-    ignorePatterns: [...generated, '**/*.html', 'docs/codemap/**'],
+    ignorePatterns: [...generated, '**/*.html'],
     singleQuote: true,
   },
 });
