@@ -2,7 +2,7 @@
 
 Coordinator for frozen browser-autonomy cells. Workers get only their cell packet. Do not send evaluation expectations to a worker.
 
-Use Vite+ (`vp`) and keep the declared package manager. Start with [commands](docs/commands.md) and the [cell workflow](SKILLS/autonomy-bench/SKILL.md). See [contributions](CONTRIBUTING.md) for new benchmarks or donated takes and the [code map](docs/codemap/codemap.md) for implementation boundaries.
+Use Vite+ (`vp`) and keep the declared package manager. Start with [commands](docs/commands.md) and the [cell workflow](SKILLS/autonomy-bench/SKILL.md). See [contributions](CONTRIBUTING.md) for new benchmarks or donated takes.
 
 Edit `scripts/gallery-viewer.html` and run `vp run gallery -- --viewer` to regenerate `gallery/index.html` and `gallery/catalog.json`. Preserve frozen prompts under `gallery/` and `runs/`.
 
