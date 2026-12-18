@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261217-163502-swe-max-cloud-547cfae2",
+  "cellId": "rollercoaster--b--swe-2-flash-max--a01",
+  "benchmarkId": "rollercoaster",
+  "promptLevel": "B",
+  "attempt": 1,
+  "requestedModel": "swe-2-flash-max",
+  "contributor": {
+    "github": "gvastethecreator",
+    "avatarUrl": "https://github.com/gvastethecreator.png"
+  },
+  "effectiveModel": "swe-2-flash-max",
+  "effectiveModelSource": "runtime-observed",
+  "reasoning": "max",
+  "promptSha256": "59364c38a5cb01fb0c58245df80cc5955882ebc674097249fb22cf4cd337e8bc",
+  "status": "complete",
+  "adapter": "agent",
+  "harness": "devin-cli",
+  "startedAt": "2026-12-18T00:40:42.045Z",
+  "completedAt": "2026-12-18T01:14:48.296Z",
+  "durationMs": 2046251,
+  "isolation": {
+    "capability": "fresh-context-no-sibling-outputs",
+    "adapter": "devin-cli-local-clean-appdata",
+    "inheritedHistory": false,
+    "coordinatorContextExposed": false,
+    "evidence": "One fresh `devin -p` process (Devin CLI 3000.17.20, --process-model in-process, --permission-mode dangerous, --respect-workspace-trust false) per cell. cwd was a new empty folder outside the repo (X:\\agent-tmp\\swe-cells\\rollercoaster--b--swe-2-flash-max--a01) holding only the frozen prompt.md (SHA-256 checked before launch), passed with --prompt-file. USERPROFILE, HOME, APPDATA, LOCALAPPDATA, TEMP and TMP pointed at a fresh per-cell home containing only Devin credentials and a config that turns off read_config_from for cloud, agents_standard, cursor, windsurf, claude, copilot, codex, kiro, opencode and zed. In that home `devin rules list` showed no rules and `devin mcp list` showed no MCP servers. Still loaded: the user skill catalog from C:\\Users\\cristian\\.agents\\skills (247 skills listed in the system prompt with the `skill` tool), the account plugin devin-playbooks, and Ghostex notification hooks from C:\\Users\\cristian\\.config\\devin\\config.json (SessionStart/PreToolUse/PostToolUse/Stop notify commands; they add no prompt text)."
+  },
+  "tokenUsage": {
+    "input_tokens": 483128,
+    "cache_read_tokens": 14247808,
+    "cache_creation_tokens": 0,
+    "output_tokens": 204946,
+    "context_input_tokens": 14730936,
+    "inference_calls": 143
+  },
+  "toolCalls": 163,
+  "outputPaths": [
+    "output/index.html"
+  ],
+  "outputHashes": {
+    "output/index.html": "67f7682740605f641643ff9386e3b5ccd8406767c08164289e0a2f577f51dfd6"
+  },
+  "externalReceipts": [
+    {
+      "kind": "devin-cli-session",
+      "locator": "vagabond-joke"
+    }
+  ],
+  "limitations": [
+    "tokenUsage sums per-call metrics of every assistant message in the Devin CLI session database (sessions.db) for this cell; context_input_tokens = input_tokens + cache_read_tokens. The --export final_metrics cover only the steps after the last context compaction when the session compacted, so they were not used.",
+    "toolCalls counts distinct tool-result messages in the session database.",
+    "Devin reports the model as SWE-2 Flash Max (generation_model swe-2-flash-max). Routing behind that model id is not visible.",
+    "The worker invoked user-level skills from C:\\Users\\cristian\\.agents\\skills: creative-coding, html-lab, browser-ui-verification.",
+    "The Devin session compacted its context at least once.",
+    "Reasoning max comes from the requested model id suffix. Devin does not report a separate effort value.",
+    "Isolation is folder-level, not an OS sandbox: in dangerous mode the worker could read any path on the machine, including sibling cell folders under X:\\agent-tmp\\swe-cells while up to 3 cells ran at once. disabled_tools, permissions.deny and read_config_from.devin did not remove the skill tool or catalog in Devin CLI 3000.17.20.",
+    "The worker had web access (webfetch, web_search) and shell access, and could install npm packages in its folder."
+  ],
+  "errors": []
+}
