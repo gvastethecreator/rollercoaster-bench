@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261217-163502-swe-max-cloud-547cfae2",
+  "completedAt": "2026-12-18T01:29:48.744Z",
+  "status": "finalized",
+  "claimClass": "exploratory-n1",
+  "manifestSha256": "f0458757780c7893cc01445c34e619919dba64ff7f679ab3041d8e63d2270842",
+  "suiteSha256": "c77321bbc17eeb36f18837ddba433033712a96aa9b64b590d9df0a2133452e0b",
+  "integrityManifestSha256": "174acc4226d90b093b0385b87a879a3c4f69faa7d72aac98d9e97610302e65fc",
+  "counts": {
+    "complete": 6,
+    "blocked": 0,
+    "unavailable": 0,
+    "failed": 3
+  },
+  "limitations": [
+    "Finalization certifies terminal bookkeeping and integrity, not output quality."
+  ]
+}

@@ -12,6 +12,12 @@ const THINKING_SUFFIXES = [
 
 // Public release dates, not benchmark run dates. Reasoning variants share the base release.
 const MODEL_RELEASE_DATES = {
+  // https://cognition.com/blog/swe-2-1
+  'swe-2-1': '2026-11-24',
+  // https://cognition.com/blog/swe-2-flash
+  'swe-2-flash': '2026-11-04',
+  // https://cognition.com/blog/swe-2
+  'swe-2': '2026-09-10',
   // https://www.anthropic.com/news/models
   // https://www.anthropic.com/claude/fable
   'claude-fable-5-2': '2026-11-09',

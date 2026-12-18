@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-12T06:09:11.000Z",
-  "runId": "20261212-005313-run-d5611e81",
-  "label": "",
-  "harness": "codex",
+  "generatedAt": "2026-12-18T01:24:27.804Z",
+  "runId": "20261217-163502-swe-max-cloud-547cfae2",
+  "label": "swe-max-cloud",
+  "harness": "devin-cli",
   "adapter": "agent",
   "models": [
     {
@@ -412,6 +412,22 @@
       "pending": 0,
       "failed": 0,
       "playable": 3
+    },
+    {
+      "id": "swe-2-flash-max",
+      "complete": 3,
+      "unavailable": 0,
+      "pending": 0,
+      "failed": 0,
+      "playable": 3
+    },
+    {
+      "id": "swe-2-max",
+      "complete": 3,
+      "unavailable": 0,
+      "pending": 0,
+      "failed": 0,
+      "playable": 3
     }
   ],
   "experiments": [
@@ -447,6 +463,7 @@
     }
   ],
   "dates": [
+    "2026-12-17-163502",
     "2026-12-12-005313",
     "2026-12-12-005306",
     "2026-12-11-225256",
@@ -908,6 +925,13 @@
       "harness": "antigravity",
       "adapter": "agent",
       "label": ""
+    },
+    {
+      "runId": "20261217-163502-swe-max-cloud-547cfae2",
+      "date": "2026-12-17-163502",
+      "harness": "devin-cli",
+      "adapter": "agent",
+      "label": "swe-max-cloud"
     }
   ],
   "cells": [
@@ -7375,6 +7399,273 @@
       "promptRevision": 1,
       "thinking": "high",
       "modelKey": "sonnet-4.6-high"
+    },
+    {
+      "cellId": "rollercoaster--a--swe-2-flash-max--a01",
+      "model": "swe-2-flash-max",
+      "experiment": "rollercoaster",
+      "title": "Rollercoaster",
+      "level": "A",
+      "attempt": 1,
+      "status": "complete",
+      "date": "2026-12-17-163502",
+      "runId": "20261217-163502-swe-max-cloud-547cfae2",
+      "promptSha256": "7d8f6a676d816b3820ebc647d690220420c7f1df10cfd724abb1cc4c9e9dcd31",
+      "src": "swe-2-flash-max/rollercoaster-A/2026-12-17-163502/index.html",
+      "receiptSrc": "swe-2-flash-max/rollercoaster-A/2026-12-17-163502/receipt.json",
+      "promptSrc": "swe-2-flash-max/rollercoaster-A/2026-12-17-163502/prompt.md",
+      "evaluationSrc": null,
+      "outputSha256": "df5a83a53b5e9468b341442753aca42ebeafc600ff8fe4a74b545d7734e324b7",
+      "glance": {
+        "outputTokens": 157100,
+        "playback": "unknown",
+        "durationMs": 1943582,
+        "harness": "devin-cli",
+        "contributor": {
+          "github": "gvastethecreator",
+          "avatarUrl": "https://github.com/gvastethecreator.png"
+        },
+        "limitations": [
+          "tokenUsage sums per-call metrics of every assistant message in the Devin CLI session database (sessions.db) for this cell; context_input_tokens = input_tokens + cache_read_tokens. The --export final_metrics cover only the steps after the last context compaction when the session compacted, so they were not used.",
+          "toolCalls counts distinct tool-result messages in the session database.",
+          "Devin reports the model as SWE-2 Flash Max (generation_model swe-2-flash-max). Routing behind that model id is not visible.",
+          "The worker invoked user-level skills from C:\\Users\\user\\.agents\\skills: html-lab, creative-coding, browser-ui-verification.",
+          "The Devin session compacted its context at least once.",
+          "Reasoning max comes from the requested model id suffix. Devin does not report a separate effort value.",
+          "Isolation is folder-level, not an OS sandbox: in dangerous mode the worker could read any path on the machine, including sibling cell folders under workspace/agent-tmp\\swe-cells while up to 3 cells ran at once. disabled_tools, permissions.deny and read_config_from.devin did not remove the skill tool or catalog in Devin CLI 3000.17.20.",
+          "The worker had web access (webfetch, web_search) and shell access, and could install npm packages in its folder.",
+          "Other HTML files in the worker folder were not published: index.src.html."
+        ],
+        "showcaseFixed": false
+      },
+      "outputChars": 638665,
+      "outputTokensApprox": 159666,
+      "outputTokensMethod": "chars/4",
+      "promptRevision": 1,
+      "thinking": "max",
+      "modelKey": "swe-2-flash-max"
+    },
+    {
+      "cellId": "rollercoaster--b--swe-2-flash-max--a01",
+      "model": "swe-2-flash-max",
+      "experiment": "rollercoaster",
+      "title": "Rollercoaster",
+      "level": "B",
+      "attempt": 1,
+      "status": "complete",
+      "date": "2026-12-17-163502",
+      "runId": "20261217-163502-swe-max-cloud-547cfae2",
+      "promptSha256": "59364c38a5cb01fb0c58245df80cc5955882ebc674097249fb22cf4cd337e8bc",
+      "src": "swe-2-flash-max/rollercoaster-B/2026-12-17-163502/index.html",
+      "receiptSrc": "swe-2-flash-max/rollercoaster-B/2026-12-17-163502/receipt.json",
+      "promptSrc": "swe-2-flash-max/rollercoaster-B/2026-12-17-163502/prompt.md",
+      "evaluationSrc": null,
+      "outputSha256": "67f7682740605f641643ff9386e3b5ccd8406767c08164289e0a2f577f51dfd6",
+      "glance": {
+        "outputTokens": 204946,
+        "playback": "unknown",
+        "durationMs": 2046251,
+        "harness": "devin-cli",
+        "contributor": {
+          "github": "gvastethecreator",
+          "avatarUrl": "https://github.com/gvastethecreator.png"
+        },
+        "limitations": [
+          "tokenUsage sums per-call metrics of every assistant message in the Devin CLI session database (sessions.db) for this cell; context_input_tokens = input_tokens + cache_read_tokens. The --export final_metrics cover only the steps after the last context compaction when the session compacted, so they were not used.",
+          "toolCalls counts distinct tool-result messages in the session database.",
+          "Devin reports the model as SWE-2 Flash Max (generation_model swe-2-flash-max). Routing behind that model id is not visible.",
+          "The worker invoked user-level skills from C:\\Users\\user\\.agents\\skills: creative-coding, html-lab, browser-ui-verification.",
+          "The Devin session compacted its context at least once.",
+          "Reasoning max comes from the requested model id suffix. Devin does not report a separate effort value.",
+          "Isolation is folder-level, not an OS sandbox: in dangerous mode the worker could read any path on the machine, including sibling cell folders under workspace/agent-tmp\\swe-cells while up to 3 cells ran at once. disabled_tools, permissions.deny and read_config_from.devin did not remove the skill tool or catalog in Devin CLI 3000.17.20.",
+          "The worker had web access (webfetch, web_search) and shell access, and could install npm packages in its folder."
+        ],
+        "showcaseFixed": false
+      },
+      "outputChars": 655054,
+      "outputTokensApprox": 163764,
+      "outputTokensMethod": "chars/4",
+      "promptRevision": 1,
+      "thinking": "max",
+      "modelKey": "swe-2-flash-max"
+    },
+    {
+      "cellId": "rollercoaster--c--swe-2-flash-max--a01",
+      "model": "swe-2-flash-max",
+      "experiment": "rollercoaster",
+      "title": "Rollercoaster",
+      "level": "C",
+      "attempt": 1,
+      "status": "complete",
+      "date": "2026-12-17-163502",
+      "runId": "20261217-163502-swe-max-cloud-547cfae2",
+      "promptSha256": "d67f3acf04e0e70c9d2f395531e198911a56f214d20da0e85d667adf6ac6abd9",
+      "src": "swe-2-flash-max/rollercoaster-C/2026-12-17-163502/index.html",
+      "receiptSrc": "swe-2-flash-max/rollercoaster-C/2026-12-17-163502/receipt.json",
+      "promptSrc": "swe-2-flash-max/rollercoaster-C/2026-12-17-163502/prompt.md",
+      "evaluationSrc": null,
+      "outputSha256": "642329c8b41579766b83ca8453aa0f3e0c80196800933cdba3ad229fcab3d800",
+      "glance": {
+        "outputTokens": 151782,
+        "playback": "unknown",
+        "durationMs": 1740049,
+        "harness": "devin-cli",
+        "contributor": {
+          "github": "gvastethecreator",
+          "avatarUrl": "https://github.com/gvastethecreator.png"
+        },
+        "limitations": [
+          "tokenUsage sums per-call metrics of every assistant message in the Devin CLI session database (sessions.db) for this cell; context_input_tokens = input_tokens + cache_read_tokens. The --export final_metrics cover only the steps after the last context compaction when the session compacted, so they were not used.",
+          "toolCalls counts distinct tool-result messages in the session database.",
+          "Devin reports the model as SWE-2 Flash Max (generation_model swe-2-flash-max). Routing behind that model id is not visible.",
+          "The worker invoked user-level skills from C:\\Users\\user\\.agents\\skills: html-lab, browser-ui-verification.",
+          "The Devin session compacted its context at least once.",
+          "Reasoning max comes from the requested model id suffix. Devin does not report a separate effort value.",
+          "Isolation is folder-level, not an OS sandbox: in dangerous mode the worker could read any path on the machine, including sibling cell folders under workspace/agent-tmp\\swe-cells while up to 3 cells ran at once. disabled_tools, permissions.deny and read_config_from.devin did not remove the skill tool or catalog in Devin CLI 3000.17.20.",
+          "The worker had web access (webfetch, web_search) and shell access, and could install npm packages in its folder.",
+          "The model saved its HTML as rollercoaster.html; it was copied unchanged to output/index.html.",
+          "The CLI exited with code 1 (Error: Agent error: The model ended its turn without a response. Send a message to continue.); the HTML the model had already saved was kept unchanged."
+        ],
+        "showcaseFixed": false
+      },
+      "outputChars": 728248,
+      "outputTokensApprox": 182062,
+      "outputTokensMethod": "chars/4",
+      "promptRevision": 1,
+      "thinking": "max",
+      "modelKey": "swe-2-flash-max"
+    },
+    {
+      "cellId": "rollercoaster--a--swe-2-max--a01",
+      "model": "swe-2-max",
+      "experiment": "rollercoaster",
+      "title": "Rollercoaster",
+      "level": "A",
+      "attempt": 1,
+      "status": "complete",
+      "date": "2026-12-17-163502",
+      "runId": "20261217-163502-swe-max-cloud-547cfae2",
+      "promptSha256": "7d8f6a676d816b3820ebc647d690220420c7f1df10cfd724abb1cc4c9e9dcd31",
+      "src": "swe-2-max/rollercoaster-A/2026-12-17-163502/index.html",
+      "receiptSrc": "swe-2-max/rollercoaster-A/2026-12-17-163502/receipt.json",
+      "promptSrc": "swe-2-max/rollercoaster-A/2026-12-17-163502/prompt.md",
+      "evaluationSrc": null,
+      "outputSha256": "0806292dd8211798c3dd3549a206a5e1b066f841715a6c4ef8219659a18c7e2c",
+      "glance": {
+        "outputTokens": 34231,
+        "playback": "unknown",
+        "durationMs": 433033,
+        "harness": "devin-cli",
+        "contributor": {
+          "github": "gvastethecreator",
+          "avatarUrl": "https://github.com/gvastethecreator.png"
+        },
+        "limitations": [
+          "tokenUsage sums per-call metrics of every assistant message in the Devin CLI session database (sessions.db) for this cell; context_input_tokens = input_tokens + cache_read_tokens. The --export final_metrics cover only the steps after the last context compaction when the session compacted, so they were not used.",
+          "toolCalls counts distinct tool-result messages in the session database.",
+          "Devin reports the model as SWE-2 Max (generation_model swe-2-max). Routing behind that model id is not visible.",
+          "The worker invoked user-level skills from C:\\Users\\user\\.agents\\skills: html-lab, creative-coding, browser-ui-verification.",
+          "Reasoning max comes from the requested model id suffix. Devin does not report a separate effort value.",
+          "Isolation is folder-level, not an OS sandbox: in dangerous mode the worker could read any path on the machine, including sibling cell folders under workspace/agent-tmp\\swe-cells while up to 3 cells ran at once. disabled_tools, permissions.deny and read_config_from.devin did not remove the skill tool or catalog in Devin CLI 3000.17.20.",
+          "The worker had web access (webfetch, web_search) and shell access, and could install npm packages in its folder.",
+          "Other HTML files in the worker folder were not published: _head.html, _mid.html, _tail.html."
+        ],
+        "showcaseFixed": false
+      },
+      "outputChars": 628611,
+      "outputTokensApprox": 157153,
+      "outputTokensMethod": "chars/4",
+      "promptRevision": 1,
+      "thinking": "max",
+      "modelKey": "swe-2-max"
+    },
+    {
+      "cellId": "rollercoaster--b--swe-2-max--a01",
+      "model": "swe-2-max",
+      "experiment": "rollercoaster",
+      "title": "Rollercoaster",
+      "level": "B",
+      "attempt": 1,
+      "status": "complete",
+      "date": "2026-12-17-163502",
+      "runId": "20261217-163502-swe-max-cloud-547cfae2",
+      "promptSha256": "59364c38a5cb01fb0c58245df80cc5955882ebc674097249fb22cf4cd337e8bc",
+      "src": "swe-2-max/rollercoaster-B/2026-12-17-163502/index.html",
+      "receiptSrc": "swe-2-max/rollercoaster-B/2026-12-17-163502/receipt.json",
+      "promptSrc": "swe-2-max/rollercoaster-B/2026-12-17-163502/prompt.md",
+      "evaluationSrc": null,
+      "outputSha256": "19872aece97a5dd357e4d1b2fc1439facd4c16dd5c55177b49581741915c5161",
+      "glance": {
+        "outputTokens": 78631,
+        "playback": "unknown",
+        "durationMs": 1397087,
+        "harness": "devin-cli",
+        "contributor": {
+          "github": "gvastethecreator",
+          "avatarUrl": "https://github.com/gvastethecreator.png"
+        },
+        "limitations": [
+          "tokenUsage sums per-call metrics of every assistant message in the Devin CLI session database (sessions.db) for this cell; context_input_tokens = input_tokens + cache_read_tokens. The --export final_metrics cover only the steps after the last context compaction when the session compacted, so they were not used.",
+          "toolCalls counts distinct tool-result messages in the session database.",
+          "Devin reports the model as SWE-2 Max (generation_model swe-2-max). Routing behind that model id is not visible.",
+          "The worker invoked user-level skills from C:\\Users\\user\\.agents\\skills: html-lab, creative-coding, browser-ui-verification, motion-design.",
+          "Reasoning max comes from the requested model id suffix. Devin does not report a separate effort value.",
+          "Isolation is folder-level, not an OS sandbox: in dangerous mode the worker could read any path on the machine, including sibling cell folders under workspace/agent-tmp\\swe-cells while up to 3 cells ran at once. disabled_tools, permissions.deny and read_config_from.devin did not remove the skill tool or catalog in Devin CLI 3000.17.20.",
+          "The worker had web access (webfetch, web_search) and shell access, and could install npm packages in its folder.",
+          "Other HTML files in the worker folder were not published: src\\template.html."
+        ],
+        "showcaseFixed": false
+      },
+      "outputChars": 683559,
+      "outputTokensApprox": 170890,
+      "outputTokensMethod": "chars/4",
+      "promptRevision": 1,
+      "thinking": "max",
+      "modelKey": "swe-2-max"
+    },
+    {
+      "cellId": "rollercoaster--c--swe-2-max--a01",
+      "model": "swe-2-max",
+      "experiment": "rollercoaster",
+      "title": "Rollercoaster",
+      "level": "C",
+      "attempt": 1,
+      "status": "complete",
+      "date": "2026-12-17-163502",
+      "runId": "20261217-163502-swe-max-cloud-547cfae2",
+      "promptSha256": "d67f3acf04e0e70c9d2f395531e198911a56f214d20da0e85d667adf6ac6abd9",
+      "src": "swe-2-max/rollercoaster-C/2026-12-17-163502/index.html",
+      "receiptSrc": "swe-2-max/rollercoaster-C/2026-12-17-163502/receipt.json",
+      "promptSrc": "swe-2-max/rollercoaster-C/2026-12-17-163502/prompt.md",
+      "evaluationSrc": null,
+      "outputSha256": "26a25849d514af02786fcd024a34cc246e688082eba7fee3aa27e8dcff36587b",
+      "glance": {
+        "outputTokens": 86075,
+        "playback": "unknown",
+        "durationMs": 2056402,
+        "harness": "devin-cli",
+        "contributor": {
+          "github": "gvastethecreator",
+          "avatarUrl": "https://github.com/gvastethecreator.png"
+        },
+        "limitations": [
+          "tokenUsage sums per-call metrics of every assistant message in the Devin CLI session database (sessions.db) for this cell; context_input_tokens = input_tokens + cache_read_tokens. The --export final_metrics cover only the steps after the last context compaction when the session compacted, so they were not used.",
+          "toolCalls counts distinct tool-result messages in the session database.",
+          "Devin reports the model as SWE-2 Max (generation_model swe-2-max). Routing behind that model id is not visible.",
+          "The worker invoked user-level skills from C:\\Users\\user\\.agents\\skills: html-lab, creative-coding, browser-ui-verification.",
+          "Reasoning max comes from the requested model id suffix. Devin does not report a separate effort value.",
+          "Isolation is folder-level, not an OS sandbox: in dangerous mode the worker could read any path on the machine, including sibling cell folders under workspace/agent-tmp\\swe-cells while up to 3 cells ran at once. disabled_tools, permissions.deny and read_config_from.devin did not remove the skill tool or catalog in Devin CLI 3000.17.20.",
+          "The worker had web access (webfetch, web_search) and shell access, and could install npm packages in its folder.",
+          "Other HTML files in the worker folder were not published: template.html."
+        ],
+        "showcaseFixed": false
+      },
+      "outputChars": 671861,
+      "outputTokensApprox": 167965,
+      "outputTokensMethod": "chars/4",
+      "promptRevision": 1,
+      "thinking": "max",
+      "modelKey": "swe-2-max"
     }
   ],
   "staffPicks": {
