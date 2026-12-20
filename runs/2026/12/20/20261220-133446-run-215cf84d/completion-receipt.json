@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261220-133446-run-215cf84d",
+  "completedAt": "2026-12-20T16:55:10.194Z",
+  "status": "finalized",
+  "claimClass": "exploratory-n1",
+  "manifestSha256": "db96a442129c25837089e349df30bdcd5ee99c243c5a6aa31ed077ef5c1579f0",
+  "suiteSha256": "c77321bbc17eeb36f18837ddba433033712a96aa9b64b590d9df0a2133452e0b",
+  "integrityManifestSha256": "f9aabcb790dc5974e4dfe0080c1c0881dbcc1a9a3519b478f46b8293d9b9aacf",
+  "counts": {
+    "complete": 3,
+    "blocked": 0,
+    "unavailable": 0,
+    "failed": 0
+  },
+  "limitations": [
+    "Finalization certifies terminal bookkeeping and integrity, not output quality."
+  ]
+}

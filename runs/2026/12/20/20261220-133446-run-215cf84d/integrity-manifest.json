@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261220-133446-run-215cf84d",
+  "generatedAt": "2026-12-20T16:55:10.188Z",
+  "files": {
+    "cells/gemini-helium-xhigh/rollercoaster-A/output/index.html": "8f97e39d1d98c2996e26bf89c3b69f049fc634ced4f366d3f919b3ac6ebd838f",
+    "cells/gemini-helium-xhigh/rollercoaster-A/prompt.md": "7d8f6a676d816b3820ebc647d690220420c7f1df10cfd724abb1cc4c9e9dcd31",
+    "cells/gemini-helium-xhigh/rollercoaster-A/receipt.json": "72aa3748e52ac543fc4e8894412bbf046593e4ed9e841088223bb13429b4d9c5",
+    "cells/gemini-helium-xhigh/rollercoaster-A/receipt.template.json": "997d2fc1eb0ecf97a1a6ccd9404ce8be1b767c2d438879cf79148cad50f501e5",
+    "cells/gemini-helium-xhigh/rollercoaster-B/output/index.html": "cf170b6f18696b4ec8b904c2d6839d4737ee6e1a131bf6ec6030cff4ed173c0a",
+    "cells/gemini-helium-xhigh/rollercoaster-B/prompt.md": "59364c38a5cb01fb0c58245df80cc5955882ebc674097249fb22cf4cd337e8bc",
+    "cells/gemini-helium-xhigh/rollercoaster-B/receipt.json": "a28406345252e2f7526e74f79ca03fb4fa0d0b0bce18c6b7aadeaf6836c7275e",
+    "cells/gemini-helium-xhigh/rollercoaster-B/receipt.template.json": "a8a951ef2c450c7b8353180a95907e06bd00b101d31a091a13fcc6d454db44eb",
+    "cells/gemini-helium-xhigh/rollercoaster-C/output/index.html": "5d5031d9e6bb3abee0d19f41841688a82fd75f2d874005807a72a91602f0427d",
+    "cells/gemini-helium-xhigh/rollercoaster-C/prompt.md": "d67f3acf04e0e70c9d2f395531e198911a56f214d20da0e85d667adf6ac6abd9",
+    "cells/gemini-helium-xhigh/rollercoaster-C/receipt.json": "01e9ac8a0a8420b8df1880f8ad3a4a7f7bddf01f74abbebd67f9cb891ccb3d7b",
+    "cells/gemini-helium-xhigh/rollercoaster-C/receipt.template.json": "b9241da44284835a2c2b7fa8720902fcc9c55c5ad1d99bd6c861c8414d807241",
+    "manifest.json": "db96a442129c25837089e349df30bdcd5ee99c243c5a6aa31ed077ef5c1579f0"
+  }
+}

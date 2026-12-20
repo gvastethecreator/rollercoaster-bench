@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261220-133446-run-215cf84d",
+  "cellId": "rollercoaster--a--gemini-helium-xhigh--a01",
+  "benchmarkId": "rollercoaster",
+  "promptLevel": "A",
+  "attempt": 1,
+  "requestedModel": "gemini-helium-xhigh",
+  "contributor": {
+    "github": "gvastethecreator",
+    "avatarUrl": "https://github.com/gvastethecreator.png"
+  },
+  "effectiveModel": "gemini-helium",
+  "effectiveModelSource": "runtime-observed",
+  "reasoning": "xhigh",
+  "promptSha256": "7d8f6a676d816b3820ebc647d690220420c7f1df10cfd724abb1cc4c9e9dcd31",
+  "status": "complete",
+  "adapter": "agent",
+  "harness": "antigravity-cli",
+  "startedAt": "2026-12-20T16:35:38.686Z",
+  "completedAt": "2026-12-20T16:54:08.912Z",
+  "durationMs": 1105814,
+  "isolation": {
+    "capability": "fresh-context-no-sibling-outputs",
+    "adapter": "agy-cli-print-isolated-workdir",
+    "inheritedHistory": false,
+    "coordinatorContextExposed": false,
+    "evidence": "Fresh 'agy --model gemini-helium-xhigh --output-format json --new-project --mode accept-edits --dangerously-skip-permissions --disable-slash-commands -p=...' process (conversation e8d4cab5-c83d-4f59-8a4b-933ca1224e73) launched in an empty opaque temp directory (C:\\Users\\user\\AppData\\Local\\Temp\\ab-work-541dd6a0d580) outside the repository. Only the frozen prompt.md plus 'Write your deliverable to output/index.html in the current directory.' was sent."
+  },
+  "tokenUsage": {
+    "input_tokens": 278442,
+    "output_tokens": 140497,
+    "thinking_tokens": 34831,
+    "cache_read_tokens": 6110389,
+    "total_tokens": 418939,
+    "source": "agy-cli-json-usage"
+  },
+  "outputPaths": [
+    "output/index.html"
+  ],
+  "outputHashes": {
+    "output/index.html": "8f97e39d1d98c2996e26bf89c3b69f049fc634ced4f366d3f919b3ac6ebd838f"
+  },
+  "externalReceipts": [
+    {
+      "kind": "agy-cli-conversation",
+      "locator": "e8d4cab5-c83d-4f59-8a4b-933ca1224e73"
+    }
+  ],
+  "limitations": [
+    "Worker ran with the user's global Antigravity CLI configuration (global skills such as modern-web-guidance and user MCP servers may have been visible). No project AGENTS.md or repository files were in its working directory.",
+    "The frozen prompt.md was passed verbatim with one appended deliverable-path line: 'Write your deliverable to output/index.html in the current directory.'",
+    "The three cells of this run executed concurrently as separate processes on the same host, each in its own opaque temp directory outside the repository.",
+    "effectiveModel and reasoning reflect the CLI '--model gemini-helium-xhigh' flag; the agy JSON result does not emit a separate model field.",
+    "startedAt/completedAt are the launcher script's wall-clock timestamps (wallClockMs=1110226); durationMs is the CLI-reported duration_seconds converted to milliseconds (1105814).",
+    "tokenUsage is copied verbatim from agy --output-format json.",
+    "Single exploratory attempt for this prompt level; no stability claim."
+  ],
+  "errors": []
+}

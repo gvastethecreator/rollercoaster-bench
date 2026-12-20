@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-18T01:24:27.804Z",
-  "runId": "20261217-163502-swe-max-cloud-547cfae2",
-  "label": "swe-max-cloud",
-  "harness": "devin-cli",
+  "generatedAt": "2026-12-20T16:56:14.257Z",
+  "runId": "20261220-133446-run-215cf84d",
+  "label": "",
+  "harness": "antigravity-cli",
   "adapter": "agent",
   "models": [
     {
@@ -127,6 +127,14 @@
     },
     {
       "id": "gemini-4-neon-xhigh",
+      "complete": 3,
+      "unavailable": 0,
+      "pending": 0,
+      "failed": 0,
+      "playable": 3
+    },
+    {
+      "id": "gemini-helium-xhigh",
       "complete": 3,
       "unavailable": 0,
       "pending": 0,
@@ -463,6 +471,7 @@
     }
   ],
   "dates": [
+    "2026-12-20-133446",
     "2026-12-17-163502",
     "2026-12-12-005313",
     "2026-12-12-005306",
@@ -670,6 +679,13 @@
     {
       "runId": "20261118-212314-run-532707a0",
       "date": "2026-11-18-212314",
+      "harness": "antigravity-cli",
+      "adapter": "agent",
+      "label": ""
+    },
+    {
+      "runId": "20261220-133446-run-215cf84d",
+      "date": "2026-12-20-133446",
       "harness": "antigravity-cli",
       "adapter": "agent",
       "label": ""
@@ -931,7 +947,7 @@
       "date": "2026-12-17-163502",
       "harness": "devin-cli",
       "adapter": "agent",
-      "label": "swe-max-cloud"
+      "label": ""
     }
   ],
   "cells": [
@@ -3064,6 +3080,138 @@
       "promptRevision": 1,
       "thinking": "xhigh",
       "modelKey": "gemini-4-neon-xhigh"
+    },
+    {
+      "cellId": "rollercoaster--a--gemini-helium-xhigh--a01",
+      "model": "gemini-helium-xhigh",
+      "experiment": "rollercoaster",
+      "title": "Rollercoaster",
+      "level": "A",
+      "attempt": 1,
+      "status": "complete",
+      "date": "2026-12-20-133446",
+      "runId": "20261220-133446-run-215cf84d",
+      "promptSha256": "7d8f6a676d816b3820ebc647d690220420c7f1df10cfd724abb1cc4c9e9dcd31",
+      "src": "gemini-helium-xhigh/rollercoaster-A/2026-12-20-133446/index.html",
+      "previewSrc": "gemini-helium-xhigh/rollercoaster-A/2026-12-20-133446/preview.mp4",
+      "receiptSrc": "gemini-helium-xhigh/rollercoaster-A/2026-12-20-133446/receipt.json",
+      "promptSrc": "gemini-helium-xhigh/rollercoaster-A/2026-12-20-133446/prompt.md",
+      "evaluationSrc": null,
+      "outputSha256": "8f97e39d1d98c2996e26bf89c3b69f049fc634ced4f366d3f919b3ac6ebd838f",
+      "glance": {
+        "outputTokens": 140497,
+        "playback": "unknown",
+        "durationMs": 1105814,
+        "harness": "antigravity-cli",
+        "contributor": {
+          "github": "gvastethecreator",
+          "avatarUrl": "https://github.com/gvastethecreator.png"
+        },
+        "limitations": [
+          "Worker ran with the user's global Antigravity CLI configuration (global skills such as modern-web-guidance and user MCP servers may have been visible). No project AGENTS.md or repository files were in its working directory.",
+          "The frozen prompt.md was passed verbatim with one appended deliverable-path line: 'Write your deliverable to output/index.html in the current directory.'",
+          "The three cells of this run executed concurrently as separate processes on the same host, each in its own opaque temp directory outside the repository.",
+          "effectiveModel and reasoning reflect the CLI '--model gemini-helium-xhigh' flag; the agy JSON result does not emit a separate model field.",
+          "startedAt/completedAt are the launcher script's wall-clock timestamps (wallClockMs=1110226); durationMs is the CLI-reported duration_seconds converted to milliseconds (1105814).",
+          "tokenUsage is copied verbatim from agy --output-format json.",
+          "Single exploratory attempt for this prompt level; no stability claim."
+        ],
+        "showcaseFixed": false
+      },
+      "outputChars": 673658,
+      "outputTokensApprox": 168415,
+      "outputTokensMethod": "chars/4",
+      "promptRevision": 1,
+      "thinking": "xhigh",
+      "modelKey": "gemini-helium-xhigh"
+    },
+    {
+      "cellId": "rollercoaster--b--gemini-helium-xhigh--a01",
+      "model": "gemini-helium-xhigh",
+      "experiment": "rollercoaster",
+      "title": "Rollercoaster",
+      "level": "B",
+      "attempt": 1,
+      "status": "complete",
+      "date": "2026-12-20-133446",
+      "runId": "20261220-133446-run-215cf84d",
+      "promptSha256": "59364c38a5cb01fb0c58245df80cc5955882ebc674097249fb22cf4cd337e8bc",
+      "src": "gemini-helium-xhigh/rollercoaster-B/2026-12-20-133446/index.html",
+      "previewSrc": "gemini-helium-xhigh/rollercoaster-B/2026-12-20-133446/preview.mp4",
+      "receiptSrc": "gemini-helium-xhigh/rollercoaster-B/2026-12-20-133446/receipt.json",
+      "promptSrc": "gemini-helium-xhigh/rollercoaster-B/2026-12-20-133446/prompt.md",
+      "evaluationSrc": null,
+      "outputSha256": "cf170b6f18696b4ec8b904c2d6839d4737ee6e1a131bf6ec6030cff4ed173c0a",
+      "glance": {
+        "outputTokens": 122895,
+        "playback": "unknown",
+        "durationMs": 920068,
+        "harness": "antigravity-cli",
+        "contributor": {
+          "github": "gvastethecreator",
+          "avatarUrl": "https://github.com/gvastethecreator.png"
+        },
+        "limitations": [
+          "Worker ran with the user's global Antigravity CLI configuration (global skills such as modern-web-guidance and user MCP servers may have been visible). No project AGENTS.md or repository files were in its working directory.",
+          "The frozen prompt.md was passed verbatim with one appended deliverable-path line: 'Write your deliverable to output/index.html in the current directory.'",
+          "The three cells of this run executed concurrently as separate processes on the same host, each in its own opaque temp directory outside the repository.",
+          "effectiveModel and reasoning reflect the CLI '--model gemini-helium-xhigh' flag; the agy JSON result does not emit a separate model field.",
+          "startedAt/completedAt are the launcher script's wall-clock timestamps (wallClockMs=924480); durationMs is the CLI-reported duration_seconds converted to milliseconds (920068).",
+          "tokenUsage is copied verbatim from agy --output-format json.",
+          "Single exploratory attempt for this prompt level; no stability claim."
+        ],
+        "showcaseFixed": false
+      },
+      "outputChars": 814827,
+      "outputTokensApprox": 203707,
+      "outputTokensMethod": "chars/4",
+      "promptRevision": 1,
+      "thinking": "xhigh",
+      "modelKey": "gemini-helium-xhigh"
+    },
+    {
+      "cellId": "rollercoaster--c--gemini-helium-xhigh--a01",
+      "model": "gemini-helium-xhigh",
+      "experiment": "rollercoaster",
+      "title": "Rollercoaster",
+      "level": "C",
+      "attempt": 1,
+      "status": "complete",
+      "date": "2026-12-20-133446",
+      "runId": "20261220-133446-run-215cf84d",
+      "promptSha256": "d67f3acf04e0e70c9d2f395531e198911a56f214d20da0e85d667adf6ac6abd9",
+      "src": "gemini-helium-xhigh/rollercoaster-C/2026-12-20-133446/index.html",
+      "previewSrc": "gemini-helium-xhigh/rollercoaster-C/2026-12-20-133446/preview.mp4",
+      "receiptSrc": "gemini-helium-xhigh/rollercoaster-C/2026-12-20-133446/receipt.json",
+      "promptSrc": "gemini-helium-xhigh/rollercoaster-C/2026-12-20-133446/prompt.md",
+      "evaluationSrc": null,
+      "outputSha256": "5d5031d9e6bb3abee0d19f41841688a82fd75f2d874005807a72a91602f0427d",
+      "glance": {
+        "outputTokens": 128257,
+        "playback": "unknown",
+        "durationMs": 944557,
+        "harness": "antigravity-cli",
+        "contributor": {
+          "github": "gvastethecreator",
+          "avatarUrl": "https://github.com/gvastethecreator.png"
+        },
+        "limitations": [
+          "Worker ran with the user's global Antigravity CLI configuration (global skills such as modern-web-guidance and user MCP servers may have been visible). No project AGENTS.md or repository files were in its working directory.",
+          "The frozen prompt.md was passed verbatim with one appended deliverable-path line: 'Write your deliverable to output/index.html in the current directory.'",
+          "The three cells of this run executed concurrently as separate processes on the same host, each in its own opaque temp directory outside the repository.",
+          "effectiveModel and reasoning reflect the CLI '--model gemini-helium-xhigh' flag; the agy JSON result does not emit a separate model field.",
+          "startedAt/completedAt are the launcher script's wall-clock timestamps (wallClockMs=949259); durationMs is the CLI-reported duration_seconds converted to milliseconds (944557).",
+          "tokenUsage is copied verbatim from agy --output-format json.",
+          "Single exploratory attempt for this prompt level; no stability claim."
+        ],
+        "showcaseFixed": false
+      },
+      "outputChars": 824967,
+      "outputTokensApprox": 206242,
+      "outputTokensMethod": "chars/4",
+      "promptRevision": 1,
+      "thinking": "xhigh",
+      "modelKey": "gemini-helium-xhigh"
     },
     {
       "cellId": "rollercoaster--a--glm-5.3-max--a01",
