@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261222-120211-sonnet-5-6-max-showcase-amendment-b74276ca",
+  "generatedAt": "2026-12-22T15:03:36.702Z",
+  "files": {
+    "amendment.json": "57d87089b22c4f42196bd42032cf2a4e8180944cb9327611fd0dc7c9747cfe10",
+    "cells/claude-sonnet-5-6-max/rollercoaster-C/output/index.html": "f4ee58880eab765d7e26340805eca1e781cc735c77420383c1b573e6a2849a78",
+    "cells/claude-sonnet-5-6-max/rollercoaster-C/prompt.md": "d67f3acf04e0e70c9d2f395531e198911a56f214d20da0e85d667adf6ac6abd9",
+    "cells/claude-sonnet-5-6-max/rollercoaster-C/receipt.json": "60ed5dfaad171e79e7019d33a9e5a382ae838caa780db64c24bd8ed211a6dfe0",
+    "cells/claude-sonnet-5-6-max/rollercoaster-C/receipt.template.json": "ee8bd2cc9a5aef90c6dac8dbab9b2805b1ff014b42d3eb865291bcdf017a58be",
+    "manifest.json": "8a417468acd7da984c6b5e12204e611e5a856b51b5e9c5e1fa5b490a714269ca"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261222-120211-sonnet-5-6-max-showcase-amendment-b74276ca",
+  "completedAt": "2026-12-22T15:03:36.706Z",
+  "status": "finalized",
+  "claimClass": "exploratory-n1",
+  "manifestSha256": "8a417468acd7da984c6b5e12204e611e5a856b51b5e9c5e1fa5b490a714269ca",
+  "suiteSha256": "c77321bbc17eeb36f18837ddba433033712a96aa9b64b590d9df0a2133452e0b",
+  "integrityManifestSha256": "ee0ed24ad1d83638ddd6f2cf41609b1373b243e32c172c15c2f3cddd73456fed",
+  "counts": {
+    "complete": 1,
+    "blocked": 0,
+    "unavailable": 0,
+    "failed": 0
+  },
+  "limitations": [
+    "Finalization certifies terminal bookkeeping and integrity, not output quality."
+  ]
+}

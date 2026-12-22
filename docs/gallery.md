@@ -49,7 +49,7 @@ Choose a level in the shared toolbar to put every visible take on the same promp
 
 Edit `scripts/gallery-viewer.html`. Run `vp run gallery -- --viewer` to rebuild `gallery/index.html` and `gallery/catalog.json`, then preview with `vp run dev`. See the [command guide](commands.md) for publication and deployment.
 
-Post-generation repairs use an amendment run with the original generation statistics and source hashes. The frozen source run stays intact. Publish the amendment or rebuild with `--viewer` to keep the repaired take; publishing the source run restores its raw output.
+Post-generation repairs use an amendment run with the original generation statistics and source hashes. The frozen source run stays intact. An amendment with the same cell ID uses the original take's URL and counts as one take. Publish the amendment or rebuild with `--viewer` to keep the repair. Publishing the source run restores its raw output.
 
 ## Motion
 

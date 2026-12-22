@@ -168,6 +168,23 @@ describe('publishRun', () => {
     expect(catalog.cells[0].prompt).toBeUndefined();
     expect(catalog.cells[0].receipt).toBeUndefined();
     expect(catalog.promptRevisions[0].prompt).toContain('Create a ride');
+
+    const manifest = published.manifest;
+    const runId = '20260825-123000-repair-bbbbbbbb';
+    writeJson(join(runDir, 'manifest.json'), { ...manifest, date: '2026-08-25', runId });
+    const receiptPath = join(runDir, manifest.cells[0].receiptPath);
+    const receipt = JSON.parse(readFileSync(receiptPath, 'utf8'));
+    writeJson(receiptPath, {
+      ...receipt,
+      runId,
+      showcaseFixed: {
+        at: '2026-08-25T12:30:00Z',
+        sourceRunId: manifest.runId,
+        sourceCellId: receipt.cellId,
+      },
+    });
+    publishRun({ runDir, galleryDir, suite });
+    expect(indexPublishedCells(galleryDir, suite)).toMatchObject([{ src: cells[0].src, runId }]);
   });
 
   it('does not inherit a previous catalog label when publishing a specific run', () => {

@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-22T14:41:47.562Z",
-  "runId": "20261222-110657-run-a57d053a",
-  "label": "",
+  "generatedAt": "2026-12-22T15:03:37.522Z",
+  "runId": "20261222-120211-sonnet-5-6-max-showcase-amendment-b74276ca",
+  "label": "sonnet-5-6-max-showcase-amendment",
   "harness": "claude-code",
   "adapter": "agent",
   "models": [
@@ -630,6 +630,13 @@
       "harness": "claude-code",
       "adapter": "agent",
       "label": ""
+    },
+    {
+      "runId": "20261222-120211-sonnet-5-6-max-showcase-amendment-b74276ca",
+      "date": "2026-12-22-110657",
+      "harness": "claude-code",
+      "adapter": "agent",
+      "label": "sonnet-5-6-max-showcase-amendment"
     },
     {
       "runId": "20260821-021413-cursor-8-models-07567c37",
@@ -2193,14 +2200,14 @@
       "attempt": 1,
       "status": "complete",
       "date": "2026-12-22-110657",
-      "runId": "20261222-110657-run-a57d053a",
+      "runId": "20261222-120211-sonnet-5-6-max-showcase-amendment-b74276ca",
       "promptSha256": "d67f3acf04e0e70c9d2f395531e198911a56f214d20da0e85d667adf6ac6abd9",
       "src": "claude-sonnet-5-6-max/rollercoaster-C/2026-12-22-110657/index.html",
       "previewSrc": "claude-sonnet-5-6-max/rollercoaster-C/2026-12-22-110657/preview.mp4",
       "receiptSrc": "claude-sonnet-5-6-max/rollercoaster-C/2026-12-22-110657/receipt.json",
       "promptSrc": "claude-sonnet-5-6-max/rollercoaster-C/2026-12-22-110657/prompt.md",
       "evaluationSrc": null,
-      "outputSha256": "1fc09a3b54b3a83faba48a8a2fb8a9750d206d0fe5d017ed7d1b1bce083518b2",
+      "outputSha256": "f4ee58880eab765d7e26340805eca1e781cc735c77420383c1b573e6a2849a78",
       "glance": {
         "outputTokens": 294241,
         "playback": "unknown",
@@ -2216,12 +2223,13 @@
           "Only Read, Write and Edit were available. No shell or browser. Permission denials reported by the CLI: 0.",
           "The three processes ran concurrently on one host. Timestamps bracket each launcher process. durationMs is the CLI duration_ms.",
           "Token usage comes from the CLI stream-json result. total_tokens sums input, cache creation, cache read and output tokens. Thinking is included in output.",
-          "Single exploratory attempt for this level. No stability claim."
+          "Single exploratory attempt for this level. No stability claim.",
+          "This amendment retains the original generation time and token usage. No additional model sample was generated."
         ],
-        "showcaseFixed": false
+        "showcaseFixed": true
       },
-      "outputChars": 81152,
-      "outputTokensApprox": 20288,
+      "outputChars": 619906,
+      "outputTokensApprox": 154977,
       "outputTokensMethod": "chars/4",
       "promptRevision": 1,
       "thinking": "max",

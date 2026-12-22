@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "kind": "post-generation-amendment",
+  "runId": "20261222-120211-sonnet-5-6-max-showcase-amendment-b74276ca",
+  "sourceRunId": "20261222-110657-run-a57d053a",
+  "recordedAt": "2026-12-22T15:03:29.066Z",
+  "generation": "This amendment retains the original generation time and token usage. No additional model sample was generated.",
+  "cause": "Blocking cdn.jsdelivr.net prevents the module graph from loading. In Chrome the original created no canvas and displayed a startup error. The cause on the reporting device is unconfirmed.",
+  "fix": "Bundle the same Three.js 0.160.0 modules inside the HTML and update the startup error message. The ride code is unchanged.",
+  "dependency": {
+    "package": "three@0.160.0",
+    "integrity": "sha512-DLU8lc0zNIPkM7rH5/e1Ks1Z8tWCGRq6g8mPowdDJpw1CFBJMU7UoJjC6PefXW7z//SSl0b2+GCw14LB+uDhng==",
+    "bundler": "esbuild 0.28.2"
+  },
+  "verification": "Chrome loaded the amended file offline at 1280x800 and online at 3148x1270. The ride advanced in both cases with no WebGL errors.",
+  "cells": [
+    {
+      "level": "C",
+      "sourceReceipt": "runs/2026/12/22/20261222-110657-run-a57d053a/cells/claude-sonnet-5-6-max/rollercoaster-C/receipt.json",
+      "sourceOutput": "runs/2026/12/22/20261222-110657-run-a57d053a/cells/claude-sonnet-5-6-max/rollercoaster-C/output/index.html",
+      "originalSha256": "1fc09a3b54b3a83faba48a8a2fb8a9750d206d0fe5d017ed7d1b1bce083518b2",
+      "amendedOutput": "cells/claude-sonnet-5-6-max/rollercoaster-C/output/index.html",
+      "amendedSha256": "f4ee58880eab765d7e26340805eca1e781cc735c77420383c1b573e6a2849a78",
+      "repaired": true
+    }
+  ]
+}

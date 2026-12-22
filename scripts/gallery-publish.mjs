@@ -238,12 +238,18 @@ export function publishRun({ runDir, galleryDir, suite }) {
     const hasHtml = existsSync(htmlPath);
     const receipt = existsSync(recPath) ? readJson(recPath) : null;
     const status = publishStatus(receipt, hasHtml);
+    // A repair of the same cell replaces the take at its original URL.
+    const fix = receipt?.showcaseFixed;
+    const source =
+      fix?.sourceCellId && fix.sourceCellId === cell.cellId
+        ? /^(\d{4})(\d{2})(\d{2})-\d{6}(?:-|$)/.exec(fix.sourceRunId)
+        : null;
     const destRel = galleryRelPath({
       model,
       benchmarkId,
       promptLevel: level,
-      date: m.date,
-      runId: m.runId,
+      date: source ? `${source[1]}-${source[2]}-${source[3]}` : m.date,
+      runId: source ? fix.sourceRunId : m.runId,
       attempt: cell.attempt || 1,
     });
     if (!isPlayable(hasHtml, status)) continue;

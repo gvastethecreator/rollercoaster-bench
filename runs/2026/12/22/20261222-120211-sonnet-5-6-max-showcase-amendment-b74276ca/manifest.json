@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261222-120211-sonnet-5-6-max-showcase-amendment-b74276ca",
+  "label": "sonnet-5-6-max-showcase-amendment",
+  "createdAt": "2026-12-22T15:02:11.486Z",
+  "date": "2026-12-22",
+  "adapter": "agent",
+  "harness": "claude-code",
+  "claimClass": "exploratory-n1",
+  "suite": {
+    "id": "browser-autonomy-v2",
+    "version": "2.4.0",
+    "path": "suites/browser-autonomy/suite.json",
+    "sha256": "c77321bbc17eeb36f18837ddba433033712a96aa9b64b590d9df0a2133452e0b"
+  },
+  "selection": {
+    "models": [
+      "claude-sonnet-5-6-max"
+    ],
+    "benchmarks": [
+      "rollercoaster"
+    ],
+    "levels": [
+      "C"
+    ],
+    "attempts": 1
+  },
+  "cells": [
+    {
+      "cellId": "rollercoaster--c--claude-sonnet-5-6-max--a01",
+      "benchmarkId": "rollercoaster",
+      "benchmarkTitle": "Rollercoaster",
+      "promptLevel": "C",
+      "attempt": 1,
+      "requestedModel": "claude-sonnet-5-6-max",
+      "promptPath": "cells/claude-sonnet-5-6-max/rollercoaster-C/prompt.md",
+      "promptSha256": "d67f3acf04e0e70c9d2f395531e198911a56f214d20da0e85d667adf6ac6abd9",
+      "receiptPath": "cells/claude-sonnet-5-6-max/rollercoaster-C/receipt.json",
+      "outputPath": "cells/claude-sonnet-5-6-max/rollercoaster-C/output"
+    }
+  ]
+}
