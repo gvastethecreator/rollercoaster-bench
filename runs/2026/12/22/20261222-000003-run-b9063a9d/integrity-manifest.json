@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261222-000003-run-b9063a9d",
+  "generatedAt": "2026-12-22T01:37:52.916Z",
+  "files": {
+    "cells/claude-opus-5-6-max/rollercoaster-A/output/index.html": "732cd47a22144e381bd375d882ff1cfe2d464d120f5cece7d17686cfcf856871",
+    "cells/claude-opus-5-6-max/rollercoaster-A/prompt.md": "7d8f6a676d816b3820ebc647d690220420c7f1df10cfd724abb1cc4c9e9dcd31",
+    "cells/claude-opus-5-6-max/rollercoaster-A/receipt.json": "3e5cfe326ba7e4b45992f32b0fd2c572b232a0c82e69c040137274b4f92895c6",
+    "cells/claude-opus-5-6-max/rollercoaster-A/receipt.template.json": "25155863d69976e530d03e7115d999dcc70983209f086229f0b62de88e7b16cb",
+    "cells/claude-opus-5-6-max/rollercoaster-B/output/index.html": "d10d712855637b734e6fd537eeeb85d9259abc7cfc1eaec6a9f7ee348ca1bb83",
+    "cells/claude-opus-5-6-max/rollercoaster-B/prompt.md": "59364c38a5cb01fb0c58245df80cc5955882ebc674097249fb22cf4cd337e8bc",
+    "cells/claude-opus-5-6-max/rollercoaster-B/receipt.json": "8bde344b0e9ad33fe211a0f238b9209ce22e0bd4c572129d5624d6e15371a37c",
+    "cells/claude-opus-5-6-max/rollercoaster-B/receipt.template.json": "4a1474e434e330358fccd8277090aed806f9a24d29b2d5766f4d567c1c488447",
+    "cells/claude-opus-5-6-max/rollercoaster-C/output/index.html": "961a9e494eff508834d4fd2c05a30baa3452809559572cf3902e1ef52a035abf",
+    "cells/claude-opus-5-6-max/rollercoaster-C/prompt.md": "d67f3acf04e0e70c9d2f395531e198911a56f214d20da0e85d667adf6ac6abd9",
+    "cells/claude-opus-5-6-max/rollercoaster-C/receipt.json": "df91ae0373961cabf7891c1eb3463fe0c82d63a4dab1e3d849780ae74a3baff6",
+    "cells/claude-opus-5-6-max/rollercoaster-C/receipt.template.json": "d47b7d065e6dc6607ad089bf771ed3834fda21cdc4f5374df981e5d1b823d5d5",
+    "manifest.json": "3362f11c49acf7b0c20dfbfbba09e1b4a0b9bfc4dfe5a6b2fb4fd723f1644d5e"
+  }
+}

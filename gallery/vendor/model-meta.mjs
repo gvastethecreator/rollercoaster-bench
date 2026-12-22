@@ -18,6 +18,8 @@ const MODEL_RELEASE_DATES = {
   'swe-2-flash': '2026-11-04',
   // https://cognition.com/blog/swe-2
   'swe-2': '2026-09-10',
+  // https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6
+  'claude-opus-5-6': '2026-12-21',
   // https://www.anthropic.com/news/models
   // https://www.anthropic.com/claude/fable
   'claude-fable-5-2': '2026-11-09',

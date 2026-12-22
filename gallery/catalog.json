@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-20T16:56:14.257Z",
-  "runId": "20261220-133446-run-215cf84d",
+  "generatedAt": "2026-12-22T13:28:08.289Z",
+  "runId": "20261222-000003-run-b9063a9d",
   "label": "",
-  "harness": "antigravity-cli",
+  "harness": "claude-code",
   "adapter": "agent",
   "models": [
     {
@@ -39,6 +39,14 @@
     },
     {
       "id": "claude-opus-5-5-high",
+      "complete": 3,
+      "unavailable": 0,
+      "pending": 0,
+      "failed": 0,
+      "playable": 3
+    },
+    {
+      "id": "claude-opus-5-6-max",
       "complete": 3,
       "unavailable": 0,
       "pending": 0,
@@ -471,6 +479,7 @@
     }
   ],
   "dates": [
+    "2026-12-22-000003",
     "2026-12-20-133446",
     "2026-12-17-163502",
     "2026-12-12-005313",
@@ -574,6 +583,13 @@
     {
       "runId": "20260924-091711-claude-opus-5-5-high-rollercoaster-abc-6bcaac5d",
       "date": "2026-09-24-091711",
+      "harness": "claude-code",
+      "adapter": "agent",
+      "label": ""
+    },
+    {
+      "runId": "20261222-000003-run-b9063a9d",
+      "date": "2026-12-22-000003",
       "harness": "claude-code",
       "adapter": "agent",
       "label": ""
@@ -1622,6 +1638,147 @@
       "promptRevision": 1,
       "thinking": "high",
       "modelKey": "claude-opus-5-5-high"
+    },
+    {
+      "cellId": "rollercoaster--a--claude-opus-5-6-max--a01",
+      "model": "claude-opus-5-6-max",
+      "experiment": "rollercoaster",
+      "title": "Rollercoaster",
+      "level": "A",
+      "attempt": 1,
+      "status": "complete",
+      "date": "2026-12-22-000003",
+      "runId": "20261222-000003-run-b9063a9d",
+      "promptSha256": "7d8f6a676d816b3820ebc647d690220420c7f1df10cfd724abb1cc4c9e9dcd31",
+      "src": "claude-opus-5-6-max/rollercoaster-A/2026-12-22-000003/index.html",
+      "previewSrc": "claude-opus-5-6-max/rollercoaster-A/2026-12-22-000003/preview.mp4",
+      "receiptSrc": "claude-opus-5-6-max/rollercoaster-A/2026-12-22-000003/receipt.json",
+      "promptSrc": "claude-opus-5-6-max/rollercoaster-A/2026-12-22-000003/prompt.md",
+      "evaluationSrc": null,
+      "outputSha256": "732cd47a22144e381bd375d882ff1cfe2d464d120f5cece7d17686cfcf856871",
+      "glance": {
+        "outputTokens": 474242,
+        "playback": "unknown",
+        "durationMs": 3881127,
+        "harness": "claude-code",
+        "contributor": {
+          "github": "contributor",
+          "avatarUrl": ""
+        },
+        "limitations": [
+          "The frozen prompt.md was piped verbatim as the user message. The execution envelope added one appended system-prompt line: 'Write your deliverable to output/index.html in the current directory.'",
+          "Tools were limited to Read, Write, and Edit (--tools). There was no shell or browser, so the worker could not execute or browser-test its output.",
+          "Permission denials reported by the CLI: 0.",
+          "2 responses reached the 128,000-token output cap. Claude Code's built-in recovery message asked the worker to resume; the coordinator sent nothing.",
+          "Claude Code 2.1.354 ran on macOS. It adds its own session details to the worker's context (working directory, platform, date, and the signed-in account's email address).",
+          "Reasoning effort 'max' is the --effort flag passed on the command line. The CLI's session log records effort 'max'; the usage report does not repeat it.",
+          "The three cells of this run executed concurrently as separate processes on the same host, each in its own opaque directory outside the repository.",
+          "startedAt/completedAt are the wrapper script's process clock around the claude invocation; durationMs is the CLI-reported duration_ms.",
+          "tokenUsage is copied from the CLI --output-format stream-json result; total_tokens is the sum of input, cache read, cache creation and output tokens.",
+          "Single exploratory attempt for this prompt level; no stability claim."
+        ],
+        "showcaseFixed": false
+      },
+      "outputChars": 94685,
+      "outputTokensApprox": 23671,
+      "outputTokensMethod": "chars/4",
+      "promptRevision": 1,
+      "thinking": "max",
+      "modelKey": "claude-opus-5-6-max"
+    },
+    {
+      "cellId": "rollercoaster--b--claude-opus-5-6-max--a01",
+      "model": "claude-opus-5-6-max",
+      "experiment": "rollercoaster",
+      "title": "Rollercoaster",
+      "level": "B",
+      "attempt": 1,
+      "status": "complete",
+      "date": "2026-12-22-000003",
+      "runId": "20261222-000003-run-b9063a9d",
+      "promptSha256": "59364c38a5cb01fb0c58245df80cc5955882ebc674097249fb22cf4cd337e8bc",
+      "src": "claude-opus-5-6-max/rollercoaster-B/2026-12-22-000003/index.html",
+      "previewSrc": "claude-opus-5-6-max/rollercoaster-B/2026-12-22-000003/preview.mp4",
+      "receiptSrc": "claude-opus-5-6-max/rollercoaster-B/2026-12-22-000003/receipt.json",
+      "promptSrc": "claude-opus-5-6-max/rollercoaster-B/2026-12-22-000003/prompt.md",
+      "evaluationSrc": null,
+      "outputSha256": "d10d712855637b734e6fd537eeeb85d9259abc7cfc1eaec6a9f7ee348ca1bb83",
+      "glance": {
+        "outputTokens": 639232,
+        "playback": "unknown",
+        "durationMs": 5374357,
+        "harness": "claude-code",
+        "contributor": {
+          "github": "contributor",
+          "avatarUrl": ""
+        },
+        "limitations": [
+          "The frozen prompt.md was piped verbatim as the user message. The execution envelope added one appended system-prompt line: 'Write your deliverable to output/index.html in the current directory.'",
+          "Tools were limited to Read, Write, and Edit (--tools). There was no shell or browser, so the worker could not execute or browser-test its output.",
+          "Permission denials reported by the CLI: 0.",
+          "2 responses reached the 128,000-token output cap. Claude Code's built-in recovery message asked the worker to resume; the coordinator sent nothing.",
+          "Claude Code 2.1.354 ran on macOS. It adds its own session details to the worker's context (working directory, platform, date, and the signed-in account's email address).",
+          "Reasoning effort 'max' is the --effort flag passed on the command line. The CLI's session log records effort 'max'; the usage report does not repeat it.",
+          "The three cells of this run executed concurrently as separate processes on the same host, each in its own opaque directory outside the repository.",
+          "startedAt/completedAt are the wrapper script's process clock around the claude invocation; durationMs is the CLI-reported duration_ms.",
+          "tokenUsage is copied from the CLI --output-format stream-json result; total_tokens is the sum of input, cache read, cache creation and output tokens.",
+          "Single exploratory attempt for this prompt level; no stability claim."
+        ],
+        "showcaseFixed": false
+      },
+      "outputChars": 136499,
+      "outputTokensApprox": 34125,
+      "outputTokensMethod": "chars/4",
+      "promptRevision": 1,
+      "thinking": "max",
+      "modelKey": "claude-opus-5-6-max"
+    },
+    {
+      "cellId": "rollercoaster--c--claude-opus-5-6-max--a01",
+      "model": "claude-opus-5-6-max",
+      "experiment": "rollercoaster",
+      "title": "Rollercoaster",
+      "level": "C",
+      "attempt": 1,
+      "status": "complete",
+      "date": "2026-12-22-000003",
+      "runId": "20261222-000003-run-b9063a9d",
+      "promptSha256": "d67f3acf04e0e70c9d2f395531e198911a56f214d20da0e85d667adf6ac6abd9",
+      "src": "claude-opus-5-6-max/rollercoaster-C/2026-12-22-000003/index.html",
+      "previewSrc": "claude-opus-5-6-max/rollercoaster-C/2026-12-22-000003/preview.mp4",
+      "receiptSrc": "claude-opus-5-6-max/rollercoaster-C/2026-12-22-000003/receipt.json",
+      "promptSrc": "claude-opus-5-6-max/rollercoaster-C/2026-12-22-000003/prompt.md",
+      "evaluationSrc": null,
+      "outputSha256": "961a9e494eff508834d4fd2c05a30baa3452809559572cf3902e1ef52a035abf",
+      "glance": {
+        "outputTokens": 578767,
+        "playback": "unknown",
+        "durationMs": 4825273,
+        "harness": "claude-code",
+        "contributor": {
+          "github": "contributor",
+          "avatarUrl": ""
+        },
+        "limitations": [
+          "The frozen prompt.md was piped verbatim as the user message. The execution envelope added one appended system-prompt line: 'Write your deliverable to output/index.html in the current directory.'",
+          "Tools were limited to Read, Write, and Edit (--tools). There was no shell or browser, so the worker could not execute or browser-test its output.",
+          "Permission denials reported by the CLI: 0.",
+          "One response reached the 128,000-token output cap. Claude Code's built-in recovery message asked the worker to resume; the coordinator sent nothing.",
+          "Claude Code 2.1.354 ran on macOS. It adds its own session details to the worker's context (working directory, platform, date, and the signed-in account's email address).",
+          "Reasoning effort 'max' is the --effort flag passed on the command line. The CLI's session log records effort 'max'; the usage report does not repeat it.",
+          "The three cells of this run executed concurrently as separate processes on the same host, each in its own opaque directory outside the repository.",
+          "startedAt/completedAt are the wrapper script's process clock around the claude invocation; durationMs is the CLI-reported duration_ms.",
+          "tokenUsage is copied from the CLI --output-format stream-json result; total_tokens is the sum of input, cache read, cache creation and output tokens.",
+          "Single exploratory attempt for this prompt level; no stability claim."
+        ],
+        "showcaseFixed": false
+      },
+      "outputChars": 148337,
+      "outputTokensApprox": 37084,
+      "outputTokensMethod": "chars/4",
+      "promptRevision": 1,
+      "thinking": "max",
+      "modelKey": "claude-opus-5-6-max"
     },
     {
       "cellId": "rollercoaster--a--claude-opus-5-high--a01",

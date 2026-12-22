@@ -1,0 +1,2702 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b2027">
+<meta name="description" content="A first-person rollercoaster through drowned limestone towers. It never stops, and every lap comes out of the cave at a different hour of the day.">
+<title>Cormorant, an endless sea coaster</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --ink:#eef5f1;
+  --shade:rgba(4,20,26,.6);
+  --deep:#0b2027;
+  --rail:#ff6338;
+  --type:"DIN Alternate","Bahnschrift","Roboto Condensed","Arial Narrow",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--deep);color:var(--ink)}
+body{font:500 15px/1.35 var(--type);-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+.idle canvas{cursor:none}
+
+#hud{
+  position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;
+  padding:0 max(clamp(16px,2.4vw,38px),env(safe-area-inset-right)) max(clamp(14px,2.1vw,30px),env(safe-area-inset-bottom)) max(clamp(16px,2.4vw,38px),env(safe-area-inset-left));
+  pointer-events:none;text-shadow:0 1px 2px var(--shade),0 0 16px var(--shade);transition:opacity .5s;
+}
+.bare #hud,.loading #hud{opacity:0}
+.route{width:clamp(112px,13vw,196px)}
+.route svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 0 4px var(--shade))}
+.route path{fill:none;stroke-linejoin:round;stroke-linecap:butt}
+#mapLine{stroke:rgba(238,245,241,.5);stroke-width:1.5}
+#mapDone{stroke:var(--rail);stroke-width:2.6}
+#mapDot{fill:#fff}
+.route p{margin:11px 0 0;white-space:nowrap}
+#place{margin-left:.75em;opacity:.8}
+.dials{display:flex;align-items:flex-end;gap:clamp(14px,1.9vw,30px);margin:0}
+.dials div{display:flex;flex-direction:column-reverse;align-items:flex-end}
+.dials dt{opacity:.8}
+.dials dd{margin:0;font-size:clamp(20px,2vw,28px);line-height:1.05;font-variant-numeric:tabular-nums}
+.dials .speed dd{font-size:clamp(42px,5vw,76px);line-height:.92}
+
+#controls{
+  position:fixed;top:max(clamp(12px,1.7vw,26px),env(safe-area-inset-top));right:max(clamp(12px,1.7vw,28px),env(safe-area-inset-right));
+  display:flex;gap:6px;transition:opacity .4s;
+}
+button{
+  font:inherit;color:var(--ink);background:rgba(6,28,35,.5);border:0;border-radius:3px;min-height:42px;padding:9px 15px;cursor:pointer;
+  transition:background .2s;
+}
+button:hover{background:rgba(6,28,35,.82)}
+button:focus-visible{outline:2px solid var(--rail);outline-offset:2px}
+.idle #controls:not(:focus-within),.loading #controls{opacity:0;pointer-events:none}
+#begin{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font-size:20px;padding:16px 28px;background:rgba(6,28,35,.78)}
+
+#veil{
+  position:fixed;inset:0;display:grid;place-content:center;gap:10px;justify-items:center;text-align:center;padding:24px;
+  background:var(--deep);transition:opacity 1.1s ease,visibility 0s 1.1s;
+}
+#veil strong{font-size:clamp(38px,7vw,92px);line-height:1;font-weight:700}
+#veil span{max-width:34em;opacity:.85}
+#veil.gone{opacity:0;visibility:hidden}
+
+@media (max-width:560px){
+  body{font-size:14px}
+  #place{display:block;margin:0}
+  .dials div:not(.speed){display:none}
+  button{padding:9px 12px}
+}
+</style>
+</head>
+<body class="loading">
+<canvas id="view" role="img" aria-label="First-person view from the front seat of a rollercoaster crossing a bay of limestone towers"></canvas>
+
+<div id="hud">
+  <div class="route">
+    <svg id="map" viewBox="0 0 200 94" aria-hidden="true"><path id="mapLine"/><path id="mapDone" pathLength="1" stroke-dasharray="0 2"/><circle id="mapDot" r="3.4"/></svg>
+    <p><span id="hour">First light</span><span id="place">Harbour</span></p>
+  </div>
+  <dl class="dials">
+    <div><dt>g</dt><dd id="gee">1.0</dd></div>
+    <div><dt>m up</dt><dd id="alt">9</dd></div>
+    <div class="speed"><dt>km/h</dt><dd id="kmh">0</dd></div>
+  </dl>
+</div>
+
+<div id="controls" role="toolbar" aria-label="Ride controls">
+  <button id="bSound" type="button" title="Sound (M)">Turn sound on</button>
+  <button id="bPause" type="button" title="Pause (Space)">Pause</button>
+  <button id="bFull" type="button" title="Full screen (F)">Full screen</button>
+</div>
+
+<button id="begin" type="button" hidden>Start the ride</button>
+<div id="veil" role="status"><strong>Cormorant</strong><span id="veilMsg">Laying track</span></div>
+
+<script type="module">
+/* ------------------------------------------------------------------ */
+/*  Small tools                                                        */
+/* ------------------------------------------------------------------ */
+const $ = id => document.getElementById(id);
+const TAU = Math.PI * 2, DEG = Math.PI / 180;
+const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const breathe = () => new Promise(r => setTimeout(r, 0));
+
+function rng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* Value noise, -1..1. Shapes every rock in the bay. */
+const PERM = new Uint8Array(512), VAL = new Float32Array(256);
+{
+  const r = rng(1907), p = Array.from({ length: 256 }, (_, i) => i);
+  for (let i = 255; i > 0; i--) { const j = Math.floor(r() * (i + 1)); const t = p[i]; p[i] = p[j]; p[j] = t; }
+  for (let i = 0; i < 512; i++) PERM[i] = p[i & 255];
+  for (let i = 0; i < 256; i++) VAL[i] = r() * 2 - 1;
+}
+const lattice = (x, y, z) => VAL[PERM[PERM[PERM[x & 255] + (y & 255)] + (z & 255)]];
+function noise3(x, y, z) {
+  const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z);
+  let u = x - X, v = y - Y, w = z - Z;
+  u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); w = w * w * (3 - 2 * w);
+  const a = lerp(lattice(X, Y, Z), lattice(X + 1, Y, Z), u);
+  const b = lerp(lattice(X, Y + 1, Z), lattice(X + 1, Y + 1, Z), u);
+  const c = lerp(lattice(X, Y, Z + 1), lattice(X + 1, Y, Z + 1), u);
+  const d = lerp(lattice(X, Y + 1, Z + 1), lattice(X + 1, Y + 1, Z + 1), u);
+  return lerp(lerp(a, b, v), lerp(c, d, v), w);
+}
+function fbm3(x, y, z, oct) {
+  let s = 0, a = 0.5;
+  for (let i = 0; i < oct; i++) {
+    s += a * noise3(x, y, z);
+    x = x * 2.03 + 17.1; y = y * 2.03 + 3.7; z = z * 2.03 + 9.2; a *= 0.5;
+  }
+  return s;
+}
+
+function fail(message) {
+  $('veil').classList.remove('gone');
+  $('veilMsg').textContent = message;
+}
+
+/* Three.js, from whichever CDN answers first in line. */
+const SOURCES = [
+  'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js',
+  'https://unpkg.com/three@0.160.0/build/three.module.min.js',
+  'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js'
+];
+async function loadThree() {
+  let last;
+  for (const url of SOURCES) {
+    try {
+      return await Promise.race([
+        import(url),
+        new Promise((_, no) => setTimeout(() => no(new Error('Timed out: ' + url)), 15000))
+      ]);
+    } catch (e) { last = e; }
+  }
+  throw last;
+}
+
+let THREE;
+try {
+  THREE = await loadThree();
+} catch (e) {
+  fail('Three.js could not be downloaded. Check the connection and reload.');
+  throw e;
+}
+
+/* ------------------------------------------------------------------ */
+/*  The circuit                                                        */
+/*  Control points trace the rider's chest, not the rails: the rails   */
+/*  hang HEART metres below, so banking rolls the train around you.    */
+/*  Speeds come from the height lost, less rolling and air drag.       */
+/* ------------------------------------------------------------------ */
+const GRAV = 9.81, HEART = 1.3;
+const LOOP = { x: 92, y: 6, z: 234, shift: 9, rb: 40, rt: 13 };
+
+const track = (() => {
+  const C = [], mark = {};
+  const P = (x, y, z) => { C.push([x, y, z]); };
+  const M = name => { mark[name] = C.length; };
+  const arc = (cx, cz, r, a0, a1, n, y0, y1) => {
+    for (let k = 1; k <= n; k++) {
+      const a = lerp(a0, a1, k / n) * DEG;
+      P(cx + r * Math.cos(a), lerp(y0, y1, k / n), cz + r * Math.sin(a));
+    }
+  };
+
+  // Harbour and lift, eastbound along z = 0.
+  M('station'); P(-60, 9, 0); P(-40, 9, 0);
+  M('launch');  P(-20, 9, 0); P(0, 9, 0); P(16, 9.1, 0);
+  M('lift');    P(30, 10.6, 0); P(44, 16, 0); P(64, 29, 0); P(84, 42, 0); P(104, 55, 0);
+                P(124, 68, 0); P(144, 81, 0); P(158, 87.2, 0); P(171, 89.4, 0);
+  // A slow turn along the top, then the dive to just above the water.
+  M('crest');   P(184, 89.9, 0); P(198, 89.7, 0);
+  arc(198, 22, 22, -90, 0, 3, 89.7, 88.3);
+  M('dive');
+  for (const [z, y] of [[33, 87.4], [41.8, 85.3], [48, 80.5], [52, 72.4], [55.4, 56.4], [58.7, 40.4], [67.2, 21.8], [83.2, 8.9]]) P(220, y, z);
+  M('skim');    P(220, 4.3, 103.4); P(220, 3.9, 120); P(220, 3.9, 137); P(220, 3.9, 154); P(220, 4.5, 172);
+  M('rise');
+  for (const [a, y] of [[18, 8.4], [36, 15.6], [54, 21.6], [72, 22.6], [90, 18]]) P(158 + 62 * Math.cos(a * DEG), y, 172 + 62 * Math.sin(a * DEG));
+  P(140, 11.6, 234); P(123, 7.4, 234); P(107, 6.1, 234);
+  // Teardrop loop: wide at the base, tight over the top.
+  M('loop');
+  {
+    let f = 0, u = 0;
+    const steps = 720, h = TAU / steps;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      if (i % 40 === 0) P(LOOP.x - f, LOOP.y + u, LOOP.z + LOOP.shift * t * t * (3 - 2 * t));
+      const a = (i + 0.5) * h, r = LOOP.rt + (LOOP.rb - LOOP.rt) * (1 + Math.cos(a)) / 2;
+      f += r * Math.cos(a) * h; u += r * Math.sin(a) * h;
+    }
+  }
+  // Airtime over the village, then left and right between the needles.
+  M('hill');
+  for (const [x, y] of [[32, 5], [17, 7], [3, 13.3], [-9, 20.5], [-24, 26.1], [-39, 28], [-54, 26.1], [-69, 20.5], [-81, 13.3], [-95, 7], [-110, 5.1]]) P(x, y, 243.7);
+  M('slalom');
+  for (const [x, y, z] of [[-126, 5.3, 246.5], [-142, 5.8, 251], [-158, 6.2, 252.5], [-174, 6.2, 248], [-190, 6, 241], [-206, 6, 236.5], [-222, 6.4, 237], [-238, 6.8, 241], [-254, 7, 243.5], [-270, 7.2, 244]]) P(x, y, z);
+  // Into the island: one slow roll under the glowworms, out through the falls.
+  M('cave');    P(-286, 7.5, 244);
+  M('twistA');  P(-302, 7.8, 244); P(-318, 8.2, 244); P(-334, 8.5, 244); P(-350, 8.3, 244);
+  M('twistB');  P(-368, 8, 244);
+  arc(-368, 178, 66, 90, 180, 4, 8, 6.9);
+  P(-434, 6.6, 160);
+  M('falls');   P(-434, 6, 142); P(-434, 5.4, 122); P(-434, 5, 102); P(-434, 5, 82); P(-434, 5.4, 62); P(-434, 6, 42); P(-434, 6.6, 22);
+                P(-434, 7.2, 2); P(-434, 7.9, -16); P(-434, 8.7, -31);
+  // Three quarters of a turn around the Giant, climbing over the way in.
+  M('giant');   P(-434, 9.6, -44);
+  arc(-478, -44, 44, 0, -270, 12, 9.6, 25);
+  M('skips');
+  for (const [x, y] of [[-461, 25.7], [-444, 26], [-427, 25], [-411, 20.5], [-397, 14.2], [-382, 9], [-366, 7], [-350, 8.6], [-334, 13.6], [-320, 17.4], [-306, 18.6], [-292, 17.4], [-278, 13.6], [-262, 8.6], [-246, 6.8], [-230, 8.2], [-216, 12.2], [-202, 14.2], [-188, 12.2], [-174, 8.6], [-158, 7.2]]) P(x, y, 0);
+  M('brake');   P(-140, 7.6, 0); P(-122, 8.4, 0); P(-101, 8.9, 0); P(-80, 9, 0);
+
+  // Closed uniform cubic B-spline: curvature is continuous, so g-forces are too.
+  const n = C.length, SUB = 48;
+  const at = (u, o) => {
+    const k = Math.floor(u), t = u - k, t2 = t * t, t3 = t2 * t;
+    const a = C[(k - 1 + n) % n], b = C[k % n], c = C[(k + 1) % n], d = C[(k + 2) % n];
+    const wa = (1 - 3 * t + 3 * t2 - t3) / 6, wb = (4 - 6 * t2 + 3 * t3) / 6;
+    const wc = (1 + 3 * t + 3 * t2 - 3 * t3) / 6, wd = t3 / 6;
+    for (let j = 0; j < 3; j++) o[j] = a[j] * wa + b[j] * wb + c[j] * wc + d[j] * wd;
+    return o;
+  };
+  const total = n * SUB, tab = new Float64Array(total + 1), cur = [0, 0, 0], prev = [0, 0, 0];
+  at(0, prev);
+  for (let i = 1; i <= total; i++) {
+    at((i / SUB) % n, cur);
+    tab[i] = tab[i - 1] + Math.hypot(cur[0] - prev[0], cur[1] - prev[1], cur[2] - prev[2]);
+    prev[0] = cur[0]; prev[1] = cur[1]; prev[2] = cur[2];
+  }
+  const L = tab[total], N = Math.round(L / 0.5), ds = L / N;
+  const S = {};
+  for (const k in mark) S[k] = tab[mark[k] * SUB];
+  S.twistA -= 8; S.twistB += 20;                                     // nearly three seconds to go once around
+
+  const pos = new Float64Array(N * 3), tan = new Float64Array(N * 3), K = new Float64Array(N * 3);
+  for (let i = 0, j = 0; i < N; i++) {
+    const s = i * ds;
+    while (j < total - 1 && tab[j + 1] < s) j++;
+    at((j + (s - tab[j]) / (tab[j + 1] - tab[j])) / SUB, cur);
+    pos[i * 3] = cur[0]; pos[i * 3 + 1] = cur[1]; pos[i * 3 + 2] = cur[2];
+  }
+  const wrap = i => ((i % N) + N) % N;
+  for (let i = 0; i < N; i++) {
+    const a = wrap(i - 1) * 3, b = wrap(i + 1) * 3, c = i * 3;
+    let x = pos[b] - pos[a], y = pos[b + 1] - pos[a + 1], z = pos[b + 2] - pos[a + 2];
+    const m = Math.hypot(x, y, z);
+    tan[c] = x / m; tan[c + 1] = y / m; tan[c + 2] = z / m;
+  }
+  const STEN = 3, inv = 1 / (STEN * ds * STEN * ds);
+  for (let i = 0; i < N; i++) {
+    const a = wrap(i - STEN) * 3, b = wrap(i + STEN) * 3, c = i * 3;
+    const x = (pos[a] + pos[b] - 2 * pos[c]) * inv, y = (pos[a + 1] + pos[b + 1] - 2 * pos[c + 1]) * inv, z = (pos[a + 2] + pos[b + 2] - 2 * pos[c + 2]) * inv;
+    const q = x * tan[c] + y * tan[c + 1] + z * tan[c + 2];
+    K[c] = x - q * tan[c]; K[c + 1] = y - q * tan[c + 1]; K[c + 2] = z - q * tan[c + 2];
+  }
+
+  // Periodic Gaussian blur over interleaved samples.
+  const blur = (src, dim, sigma) => {
+    const w = Math.ceil(sigma * 3), ker = [];
+    let sum = 0;
+    for (let k = -w; k <= w; k++) { const g = Math.exp(-k * k / (2 * sigma * sigma)); ker.push(g); sum += g; }
+    const out = new Float64Array(src.length), len = src.length / dim;
+    for (let i = 0; i < len; i++) for (let k = -w; k <= w; k++) {
+      const j = (((i + k) % len) + len) % len, g = ker[k + w] / sum;
+      for (let d = 0; d < dim; d++) out[i * dim + d] += src[j * dim + d] * g;
+    }
+    return out;
+  };
+
+  // Speed: tyres in the station, chain on the lift, then gravity until the brakes.
+  const vStation = 6.2, vLift = 11.5;
+  let V = new Float64Array(N), v = vStation;
+  for (let i = 0; i < N; i++) {
+    const s = i * ds;
+    V[i] = v;
+    if (s < S.launch) v = vStation;
+    else if (s < S.crest) v = Math.min(vLift, Math.sqrt(v * v + 2 * 1.4 * ds));
+    else {
+      const dy = pos[wrap(i + 1) * 3 + 1] - pos[i * 3 + 1];
+      const e = v * v - 2 * GRAV * dy - 2 * ds * (0.01 * GRAV + 0.000115 * v * v);
+      v = Math.sqrt(Math.max(e, 49));
+    }
+  }
+  const ib = Math.floor(S.brake / ds), room = L - S.brake;
+  const hold = (V[ib] * V[ib] - vStation * vStation) / (2 * room);
+  for (let i = ib; i < N; i++) V[i] = Math.sqrt(vStation * vStation + 2 * hold * Math.max(L - i * ds, 0));
+  V = blur(V, 1, 6);
+
+  const clock = new Float64Array(N + 1);
+  for (let i = 0; i < N; i++) clock[i + 1] = clock[i] + ds / ((V[i] + V[wrap(i + 1)]) / 2);
+  const T = clock[N];
+
+  // "Up" follows the force a rider should feel. In the loop that is the whole
+  // force; elsewhere only its sideways part, so hills never flip the train.
+  let F = new Float64Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    const c = i * 3, s = i * ds, vv = V[i] * V[i];
+    const w = smooth(S.loop - 34, S.loop - 12, s) * (1 - smooth(S.hill + 2, S.hill + 22, s));
+    const ax = K[c] * vv, ay = K[c + 1] * vv, az = K[c + 2] * vv;
+    const m = Math.max(Math.hypot(tan[c], tan[c + 2]), 1e-3);
+    const hx = -tan[c + 2] / m, hz = tan[c] / m;
+    const side = clamp(ax * hx + az * hz, -2.4 * GRAV, 2.4 * GRAV);
+    F[c] = lerp(hx * side, ax, w);
+    F[c + 1] = GRAV + ay * w;
+    F[c + 2] = lerp(hz * side, az, w);
+  }
+  F = blur(F, 3, 16);
+
+  const upv = new Float64Array(N * 3), rgt = new Float64Array(N * 3);
+  const gV = new Float64Array(N), gL = new Float64Array(N);
+  for (let i = 0; i < N; i++) {
+    const c = i * 3, s = i * ds, tx = tan[c], ty = tan[c + 1], tz = tan[c + 2];
+    const q = F[c] * tx + F[c + 1] * ty + F[c + 2] * tz;
+    let ux = F[c] - q * tx, uy = F[c + 1] - q * ty, uz = F[c + 2] - q * tz;
+    const m = Math.hypot(ux, uy, uz) || 1;
+    ux /= m; uy /= m; uz /= m;
+    let rx = ty * uz - tz * uy, ry = tz * ux - tx * uz, rz = tx * uy - ty * ux;
+    const k = clamp((s - S.twistA) / (S.twistB - S.twistA), 0, 1);
+    if (k > 0 && k < 1) {
+      const a = TAU * k * k * k * (k * (6 * k - 15) + 10), ca = Math.cos(a), sa = Math.sin(a);
+      const nx = ux * ca + rx * sa, ny = uy * ca + ry * sa, nz = uz * ca + rz * sa;
+      ux = nx; uy = ny; uz = nz;
+      rx = ty * uz - tz * uy; ry = tz * ux - tx * uz; rz = tx * uy - ty * ux;
+    }
+    upv[c] = ux; upv[c + 1] = uy; upv[c + 2] = uz;
+    rgt[c] = rx; rgt[c + 1] = ry; rgt[c + 2] = rz;
+    const vv = V[i] * V[i], fx = K[c] * vv, fy = K[c + 1] * vv + GRAV, fz = K[c + 2] * vv;
+    gV[i] = (fx * ux + fy * uy + fz * uz) / GRAV;
+    gL[i] = (fx * rx + fy * ry + fz * rz) / GRAV;
+  }
+  const feltV = blur(gV, 1, 5), feltL = blur(gL, 1, 5);
+
+  const mod = (x, m) => ((x % m) + m) % m;
+  const sAt = t => {
+    t = mod(t, T);
+    let a = 0, b = N;
+    while (b - a > 1) { const m = (a + b) >> 1; if (clock[m] <= t) a = m; else b = m; }
+    return (a + (t - clock[a]) / (clock[a + 1] - clock[a])) * ds;
+  };
+  const tAt = s => { const f = mod(s, L) / ds, i = Math.floor(f); return lerp(clock[i], clock[Math.min(i + 1, N)], f - i); };
+
+  const pose = (s, o) => {
+    const f = mod(s, L) / ds, fl = Math.floor(f), i = fl % N, j = (i + 1) % N, k = f - fl, a = i * 3, b = j * 3;
+    o.p.set(lerp(pos[a], pos[b], k), lerp(pos[a + 1], pos[b + 1], k), lerp(pos[a + 2], pos[b + 2], k));
+    o.t.set(lerp(tan[a], tan[b], k), lerp(tan[a + 1], tan[b + 1], k), lerp(tan[a + 2], tan[b + 2], k)).normalize();
+    o.u.set(lerp(upv[a], upv[b], k), lerp(upv[a + 1], upv[b + 1], k), lerp(upv[a + 2], upv[b + 2], k));
+    o.r.crossVectors(o.t, o.u).normalize();
+    o.u.crossVectors(o.r, o.t);
+    o.v = lerp(V[i], V[j], k); o.gv = lerp(feltV[i], feltV[j], k); o.gl = lerp(feltL[i], feltL[j], k);
+    return o;
+  };
+
+  // Horizontal distance from (x, z) to the nearest track that a rock of this height would meet.
+  const gap = (x, z, top) => {
+    let m = 1e12;
+    for (let i = 0; i < N; i += 4) {
+      const c = i * 3;
+      if (pos[c + 1] - 6 > top) continue;
+      const dx = pos[c] - x, dz = pos[c + 2] - z, d = dx * dx + dz * dz;
+      if (d < m) m = d;
+    }
+    return Math.sqrt(m);
+  };
+
+  return { N, L, T, ds, S, pos, tan, upv, rgt, V, sAt, tAt, pose, gap, wrap, mod };
+})();
+
+const newPose = () => ({ p: new THREE.Vector3(), t: new THREE.Vector3(), u: new THREE.Vector3(), r: new THREE.Vector3(), v: 0, gv: 1, gl: 0 });
+
+/* ------------------------------------------------------------------ */
+/*  Renderer and shared uniforms                                       */
+/* ------------------------------------------------------------------ */
+const canvas = $('view');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+  if (!renderer.capabilities.isWebGL2) throw new Error('WebGL 2 is missing');
+} catch (e) {
+  fail('This ride needs WebGL 2. Try a current version of Chrome, Edge, Firefox or Safari.');
+  throw e;
+}
+renderer.autoClear = false;
+renderer.setClearColor(0x000000, 1);
+await breathe();
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(70, 1, 0.15, 4200);
+const LAYER_SHADOW = 1, LAYER_MIRROR = 2;
+
+/* 32^3 random texels, sampled with smoothed coordinates: value noise at one fetch per octave. */
+const noiseTex = (() => {
+  const n = 32, d = new Uint8Array(n * n * n), r = rng(404);
+  for (let i = 0; i < d.length; i++) d[i] = Math.floor(r() * 256);
+  const t = new THREE.Data3DTexture(d, n, n, n);
+  t.format = THREE.RedFormat; t.type = THREE.UnsignedByteType;
+  t.wrapS = t.wrapT = t.wrapR = THREE.RepeatWrapping;
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = true; t.unpackAlignment = 1; t.needsUpdate = true;
+  return t;
+})();
+
+/* Tileable wave slopes, packed into red and green. */
+const waveTex = (() => {
+  const n = 256, h = new Float32Array(n * n), d = new Uint8Array(n * n * 4);
+  const fade = t => t * t * t * (t * (t * 6 - 15) + 10);
+  const per = (x, y, p, seed) => {
+    const X = Math.floor(x), Y = Math.floor(y), u = fade(x - X), v = fade(y - Y);
+    const a = X % p, b = (X + 1) % p, c = Y % p, e = (Y + 1) % p;
+    return lerp(lerp(lattice(a, c, seed), lattice(b, c, seed), u), lerp(lattice(a, e, seed), lattice(b, e, seed), u), v);
+  };
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    let s = 0;
+    for (let o = 0, p = 5, a = 1; o < 5; o++, p *= 2, a *= 0.5) {
+      const q = per(x / n * p, y / n * p, p, 11 + o * 7);
+      s += a * (o < 2 ? q : 1 - 2 * Math.abs(q));
+    }
+    h[y * n + x] = s;
+  }
+  let peak = 0;
+  const sl = new Float32Array(n * n * 2);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const i = y * n + x;
+    sl[i * 2] = h[y * n + (x + 1) % n] - h[y * n + (x + n - 1) % n];
+    sl[i * 2 + 1] = h[((y + 1) % n) * n + x] - h[((y + n - 1) % n) * n + x];
+    peak += sl[i * 2] ** 2 + sl[i * 2 + 1] ** 2;
+  }
+  const k = 1 / (3 * Math.sqrt(peak / (n * n * 2)));
+  for (let i = 0; i < n * n; i++) {
+    d[i * 4] = clamp(Math.round((sl[i * 2] * k * 0.5 + 0.5) * 255), 0, 255);
+    d[i * 4 + 1] = clamp(Math.round((sl[i * 2 + 1] * k * 0.5 + 0.5) * 255), 0, 255);
+    d[i * 4 + 2] = 128; d[i * 4 + 3] = 255;
+  }
+  const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat, THREE.UnsignedByteType);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = true; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  t.needsUpdate = true;
+  return t;
+})();
+
+const c3 = (hex, k = 1) => new THREE.Color(hex).multiplyScalar(k);
+const U = {
+  uTime: { value: 0 }, uClip: { value: 0 }, uShadowOn: { value: 0 }, uLamps: { value: 0 }, uPix: { value: 500 },
+  uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color() },
+  uZenith: { value: new THREE.Color() }, uHorizon: { value: new THREE.Color() }, uGlow: { value: new THREE.Color() },
+  uAmbSky: { value: new THREE.Color() }, uAmbGnd: { value: new THREE.Color() },
+  uDeep: { value: new THREE.Color() }, uShal: { value: new THREE.Color() },
+  uCloudLit: { value: new THREE.Color() }, uCloudDark: { value: new THREE.Color() }, uCloud: { value: new THREE.Vector2(0.5, 0.2) },
+  uDisc: { value: new THREE.Color() }, uDiscCos: { value: 0.9997 }, uStars: { value: 0 },
+  uFog: { value: new THREE.Vector4() },
+  uLampPos: { value: new THREE.Vector3() }, uLampDir: { value: new THREE.Vector3(1, 0, 0) }, uLampCol: { value: new THREE.Color() },
+  uPL: { value: [new THREE.Vector4(-39, 9, 250, 95), new THREE.Vector4(-34, 11, 0, 46), new THREE.Vector4(-410, 58, -300, 60)] },
+  uPC: { value: [new THREE.Color(), new THREE.Color(), new THREE.Color()] },
+  uNoise: { value: noiseTex }, uWaves: { value: waveTex },
+  uShadowMap: { value: null }, uShadowMat: { value: new THREE.Matrix4() },
+  uShore: { value: null }, uShoreBox: { value: new THREE.Vector4(0, 0, 1, 1) }
+};
+
+/* ------------------------------------------------------------------ */
+/*  Four hours. The cave swaps one for the next, once per lap.         */
+/*  az runs from +x (the lift) towards +z (the dive); 180 is -x (the   */
+/*  village run), so each hour puts its sun ahead of a different part. */
+/* ------------------------------------------------------------------ */
+const HOURS = [
+  {
+    name: 'First light', az: 40, el: 10, driftAz: 9, driftEl: 5,
+    sun: c3('#ffb883', 4.8), zenith: c3('#5d88ab', 0.95), horizon: c3('#ffd3a8', 0.92), glow: c3('#ff9a50', 1.35),
+    sky: c3('#a3b5cd', 0.9), gnd: c3('#7f776a', 0.95), deep: c3('#0f4a50'), shal: c3('#5fae9c'),
+    lit: c3('#ffd9b4', 1.25), dark: c3('#9c95ab', 0.75), cloud: [0.5, 0.24], disc: c3('#ffe3bd', 42), discCos: 0.99971,
+    fog: [0.0007, 0.0072, 1 / 16, 0.7], stars: 0, lamps: 0.3, expo: 1.0, tint: [1.03, 1.0, 0.96], power: 1.14, sat: 1.18, chord: 0
+  },
+  {
+    name: 'High sun', az: -64, el: 54, driftAz: 14, driftEl: 4,
+    sun: c3('#fff1dc', 4.3), zenith: c3('#1c6cb8', 1.1), horizon: c3('#cfe9ee', 0.95), glow: c3('#fff4e0', 0.3),
+    sky: c3('#9cc7ea', 0.95), gnd: c3('#5f8f86', 1.0), deep: c3('#0a6f72'), shal: c3('#4fd8bd'),
+    lit: c3('#ffffff', 1.35), dark: c3('#a9bfd4', 0.85), cloud: [0.53, 0.17], disc: c3('#fff6e6', 60), discCos: 0.99982,
+    fog: [0.00038, 0.0012, 1 / 16, 0.35], stars: 0, lamps: 0.12, expo: 0.88, tint: [1.0, 1.0, 1.0], power: 1.2, sat: 1.26, chord: 1
+  },
+  {
+    name: 'Last light', az: 174, el: 7, driftAz: 6, driftEl: -3.5,
+    sun: c3('#ff9f63', 5.0), zenith: c3('#3d3f7d', 1.15), horizon: c3('#ff9c66', 1.05), glow: c3('#ff5a24', 1.7),
+    sky: c3('#8c86bd', 0.95), gnd: c3('#8a5a58', 0.85), deep: c3('#23375c'), shal: c3('#5d8190'),
+    lit: c3('#ff9a72', 1.35), dark: c3('#5c4a78', 0.7), cloud: [0.46, 0.24], disc: c3('#ffb169', 40), discCos: 0.99962,
+    fog: [0.0006, 0.004, 1 / 20, 0.55], stars: 0.12, lamps: 1.0, expo: 0.98, tint: [1.04, 0.98, 0.99], power: 1.16, sat: 1.2, chord: 2
+  },
+  {
+    name: 'Lantern hour', az: 58, el: 27, driftAz: 10, driftEl: 5,
+    sun: c3('#9fbcff', 0.95), zenith: c3('#0a1433', 1.4), horizon: c3('#2a4f70', 0.95), glow: c3('#8fb2ff', 0.24),
+    sky: c3('#3d5486', 1.0), gnd: c3('#12282f', 1.2), deep: c3('#06202b'), shal: c3('#1d6a78'),
+    lit: c3('#6f86b8', 0.32), dark: c3('#141d38', 0.8), cloud: [0.55, 0.24], disc: c3('#e6eeff', 9), discCos: 0.99955,
+    fog: [0.0005, 0.0045, 1 / 18, 0.6], stars: 1, lamps: 1.7, expo: 1.4, tint: [0.96, 1.0, 1.06], power: 1.14, sat: 1.16, chord: 3
+  }
+];
+const look = { tint: new THREE.Vector3(1, 1, 1), power: 1.15, sat: 1.15, expo: 1, name: HOURS[0].name, chord: 0, lamps: 0 };
+
+/* h: whole part picks the hour, fraction blends towards the next.  q: progress 0..1 through the current hour. */
+function setHour(h, q) {
+  const i = Math.floor(h), f = h - i, a = HOURS[track.mod(i, 4)], b = HOURS[track.mod(i + 1, 4)];
+  const qa = (f > 0 ? 1 : q) - 0.5;
+  const az = lerp(a.az + a.driftAz * qa, b.az - b.driftAz * 0.5, f) * DEG;
+  const el = lerp(a.el + a.driftEl * qa, b.el - b.driftEl * 0.5, f) * DEG;
+  U.uSunDir.value.set(Math.cos(az) * Math.cos(el), Math.sin(el), Math.sin(az) * Math.cos(el));
+  const mixTo = (u, k) => u.value.copy(a[k]).lerp(b[k], f);
+  mixTo(U.uSunCol, 'sun'); mixTo(U.uZenith, 'zenith'); mixTo(U.uHorizon, 'horizon'); mixTo(U.uGlow, 'glow');
+  mixTo(U.uAmbSky, 'sky'); mixTo(U.uAmbGnd, 'gnd'); mixTo(U.uDeep, 'deep'); mixTo(U.uShal, 'shal');
+  mixTo(U.uCloudLit, 'lit'); mixTo(U.uCloudDark, 'dark'); mixTo(U.uDisc, 'disc');
+  U.uCloud.value.set(lerp(a.cloud[0], b.cloud[0], f), lerp(a.cloud[1], b.cloud[1], f));
+  U.uFog.value.set(lerp(a.fog[0], b.fog[0], f), lerp(a.fog[1], b.fog[1], f), lerp(a.fog[2], b.fog[2], f), lerp(a.fog[3], b.fog[3], f));
+  U.uDiscCos.value = lerp(a.discCos, b.discCos, f);
+  U.uStars.value = lerp(a.stars, b.stars, f);
+  U.uLamps.value = look.lamps = lerp(a.lamps, b.lamps, f);
+  U.uPC.value[0].setRGB(1.0, 0.42, 0.13).multiplyScalar(0.95 * look.lamps);
+  U.uPC.value[1].setRGB(1.0, 0.47, 0.17).multiplyScalar(0.55 + 1.1 * look.lamps);
+  U.uPC.value[2].setRGB(1.0, 0.8, 0.55).multiplyScalar(0.8 * look.lamps);
+  look.tint.set(lerp(a.tint[0], b.tint[0], f), lerp(a.tint[1], b.tint[1], f), lerp(a.tint[2], b.tint[2], f));
+  look.power = lerp(a.power, b.power, f); look.sat = lerp(a.sat, b.sat, f); look.expo = lerp(a.expo, b.expo, f);
+  const n = f > 0.5 ? b : a;
+  look.name = n.name; look.chord = n.chord;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Shared shader code: one sky, one fog, one way of lighting things   */
+/* ------------------------------------------------------------------ */
+/* The built-in smoothstep is undefined when its edges run downwards. This one may be used either way round. */
+const RAMP = /* glsl */`
+float ramp(float a, float b, float x){ x = clamp((x - a)/(b - a), 0., 1.); return x*x*(3. - 2.*x); }
+#define smoothstep ramp
+`;
+const GLSL = /* glsl */`
+precision highp sampler2D;
+precision highp sampler3D;
+${RAMP}
+uniform float uTime, uClip, uShadowOn, uLamps, uPix;
+uniform vec3 uSunDir, uSunCol, uZenith, uHorizon, uGlow, uAmbSky, uAmbGnd;
+uniform vec2 uCloud;
+uniform vec4 uFog;
+uniform vec3 uLampPos, uLampDir, uLampCol;
+uniform vec4 uPL[3];
+uniform vec3 uPC[3];
+uniform sampler3D uNoise;
+uniform sampler2D uShadowMap, uShore;
+uniform vec4 uShoreBox;
+uniform mat4 uShadowMat;
+
+float vnoise(vec3 p){
+  vec3 i = floor(p), f = fract(p);
+  f = f*f*(3. - 2.*f);
+  return texture(uNoise, (i + f + .5)/32.).r;
+}
+float fbm(vec3 p){
+  float s = 0., a = .5;
+  for(int i = 0; i < 4; i++){ s += a*vnoise(p); p = p*2.03 + vec3(1.7, 9.2, 3.1); a *= .5; }
+  return s;
+}
+
+/* metres to the nearest rock at the waterline, and how deep inside the cave we are */
+vec2 shoreAt(vec3 w){
+  vec2 uv = (w.xz - uShoreBox.xy)*uShoreBox.zw, e = abs(uv - .5);
+  if(max(e.x, e.y) > .498) return vec2(32., 0.);
+  vec4 t = textureLod(uShore, uv, 0.);
+  return vec2(t.r*32., t.g);
+}
+float caveAt(vec3 w){ return shoreAt(w).y*(1. - smoothstep(34., 46., w.y)); }
+
+vec3 skyBase(vec3 rd){
+  float h = max(rd.y, 0.);
+  vec3 c = mix(uHorizon, uZenith, 1. - exp(-h*3.6));
+  float sd = max(dot(rd, uSunDir), 0.), low = exp(-h*2.2);
+  return c + uGlow*(pow(sd, 5.)*.30*low + pow(sd, 28.)*.45 + pow(sd, 260.)*.9);
+}
+
+/* cover and light of the clouds in one direction */
+vec2 cloudField(vec3 rd){
+  vec2 p = rd.xz/(max(rd.y, 0.) + .18)*1.25 + vec2(uTime*.006, uTime*.0025);
+  float n = fbm(vec3(p.x, 3.7 + uTime*.004, p.y*1.7));
+  float m = fbm(vec3(p.x + uSunDir.x*.28, 3.7 + uTime*.004, (p.y + uSunDir.z*.28)*1.7));
+  return vec2(smoothstep(uCloud.x, uCloud.x + uCloud.y, n)*smoothstep(.01, .20, rd.y), clamp(.52 + (n - m)*2.8, 0., 1.));
+}
+
+/* thin haze everywhere, plus mist that thins out with height; returns how much gets through */
+float clearAir(vec3 w){
+  float dist = length(w - cameraPosition);
+  float y0 = abs(cameraPosition.y), y1 = max(w.y, 0.);
+  float x = uFog.z*(y1 - y0);
+  float f = abs(x) < .02 ? 1. - .5*x : (1. - exp(-x))/x;
+  float patches = mix(1., .35 + 1.3*vnoise(vec3(w.x*.007 + uTime*.012, uTime*.02, w.z*.007)), uFog.w);
+  return exp(-dist*(uFog.x + uFog.y*patches*exp(-uFog.z*y0)*f));
+}
+vec3 airColour(vec3 w){
+  vec3 rd = normalize(w - cameraPosition);
+  return skyBase(normalize(vec3(rd.x, abs(rd.y)*.25 + .015, rd.z)));
+}
+vec3 fogged(vec3 c, vec3 w){ return mix(airColour(w), c, clearAir(w)); }
+
+float sunlit(vec3 w, vec3 N){
+  if(uShadowOn <= 0.) return 1.;                    // 0 when off, otherwise the filter radius in uv
+  vec3 q = (uShadowMat*vec4(w + N*.35, 1.)).xyz;
+  vec2 e = abs(q.xy - .5);
+  float edge = max(e.x, e.y);
+  if(edge > .495 || q.z > .999) return 1.;
+  float z = q.z - .0004, k = uShadowOn;
+  float s = step(z, textureLod(uShadowMap, q.xy, 0.).r)
+          + step(z, textureLod(uShadowMap, q.xy + vec2( .9,  .4)*k, 0.).r)
+          + step(z, textureLod(uShadowMap, q.xy + vec2(-.4,  .9)*k, 0.).r)
+          + step(z, textureLod(uShadowMap, q.xy + vec2(-.9, -.4)*k, 0.).r)
+          + step(z, textureLod(uShadowMap, q.xy + vec2( .4, -.9)*k, 0.).r);
+  return mix(s*.2, 1., smoothstep(.40, .49, edge));
+}
+
+/* sun, sky, train headlamp and three warm places; cv darkens the cave */
+vec3 lit(vec3 alb, vec3 N, vec3 w, float ao, float sh, float cv){
+  vec3 e = uSunCol*max(dot(N, uSunDir)*.9 + .1, 0.)*sh*(1. - cv);
+  e += mix(uAmbGnd, uAmbSky, N.y*.5 + .5)*ao*(1. - .96*cv) + vec3(.008, .050, .064)*cv;
+  vec3 L = uLampPos - w;
+  float r = max(length(L), .01);
+  L /= r;
+  e += uLampCol*smoothstep(.52, .96, dot(-L, uLampDir))*max(dot(N, L)*.8 + .2, 0.)/(1. + r*r*.010);
+  for(int i = 0; i < 3; i++){
+    vec3 d = uPL[i].xyz - w;
+    float q = max(length(d), .01), k = max(1. - q/uPL[i].w, 0.);
+    e += uPC[i]*k*k*(.35 + .65*max(dot(N, d/q), 0.));
+  }
+  return alb*e;
+}
+`;
+
+const GLSL_BUMP = /* glsl */`
+vec3 bump(vec3 N, vec3 P, float h, float k){
+  vec3 dx = dFdx(P), dy = dFdy(P);
+  vec3 r1 = cross(dy, N), r2 = cross(N, dx);
+  float det = dot(dx, r1);
+  vec3 g = sign(det)*(dFdx(h)*r1 + dFdy(h)*r2);
+  return normalize((abs(det) + 1e-9)*N - k*g);
+}
+`;
+
+const shader = (vertexShader, fragmentShader, opts = {}) => {
+  const { uniforms = {}, ...rest } = opts;
+  return new THREE.ShaderMaterial({
+    uniforms: { ...U, ...uniforms },
+    vertexShader: GLSL + vertexShader,
+    fragmentShader: GLSL + GLSL_BUMP + fragmentShader,
+    ...rest
+  });
+};
+/* Blending that leaves destination alpha alone: alpha marks what may be motion-blurred. */
+const ADD = { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
+const VEIL = { ...ADD, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor };
+
+/* ------------------------------------------------------------------ */
+/*  Materials                                                          */
+/* ------------------------------------------------------------------ */
+const MOUTHS = {
+  uMouth: { value: [new THREE.Vector4(0, 0, 0, 8.4), new THREE.Vector4(0, 0, 0, 8.4)] },
+  uMouthDir: { value: [new THREE.Vector3(1, 0, 0), new THREE.Vector3(1, 0, 0)] }
+};
+
+const ROCK_VERT = /* glsl */`
+varying vec3 vW, vN;
+void main(){
+  vec4 w = modelMatrix*vec4(position, 1.);
+  vW = w.xyz;
+  vN = mat3(modelMatrix)*normal;
+  gl_Position = projectionMatrix*viewMatrix*w;
+}`;
+
+const ROCK_FRAG = /* glsl */`
+varying vec3 vW, vN;
+#if defined(HOLED) || defined(CAVE)
+uniform vec4 uMouth[2];
+uniform vec3 uMouthDir[2];
+#endif
+void main(){
+  if(uClip > .5 && vW.y < 0.) discard;
+  #ifdef HOLED
+  for(int i = 0; i < 2; i++){
+    vec3 d = vW - uMouth[i].xyz;
+    float a = dot(d, uMouthDir[i]);
+    if(abs(a) < 26. && length(d - a*uMouthDir[i]) < uMouth[i].w) discard;
+  }
+  #endif
+  vec3 N = normalize(vN);
+  vec3 V = cameraPosition - vW;
+  float dist = length(V);
+  V /= dist;
+  float dim = smoothstep(50., 420., dist);
+  float broad = vnoise(vW*.045 + 3.);
+  float streak = vnoise(vec3(vW.x*.42, vW.y*.05, vW.z*.42));
+  float strata = vnoise(vec3(vW.x*.06, vW.y*.5 + broad*3., vW.z*.06));
+  float grain = vnoise(vW*1.9)*.6 + vnoise(vW*5.3)*.4;
+  vec3 B = bump(N, vW, strata*.5 + streak*.34 + grain*.30, 1.15*(1. - dim));
+
+  vec3 alb = mix(vec3(.50, .465, .40), vec3(.225, .235, .235), smoothstep(.34, .80, streak*.62 + broad*.45));
+  alb *= .58 + .62*smoothstep(.18, .62, strata);
+  alb = mix(alb, vec3(.47, .285, .14), smoothstep(.60, .86, vnoise(vW*.11 + 19.))*.55);
+  alb *= .78 + .44*grain;
+  float ao = .52 + .48*smoothstep(-.7, .4, N.y);
+
+  #ifdef CAVE
+  vec3 c = lit(alb*.75, B, vW, ao, 0., 1.);
+  vec3 e = vec3(.006, .060, .078)*(.25 + 1.7*broad*broad);
+  for(int i = 0; i < 2; i++) e += (uHorizon*.85 + uAmbSky*.6 + uSunCol*.05)*exp(-distance(vW, uMouth[i].xyz)/12.);
+  c += alb*e*ao;
+  vec3 L = uLampPos - vW;
+  float r2 = dot(L, L);
+  c += uLampCol*pow(max(dot(reflect(-normalize(L), B), V), 0.), 36.)*.30/(1. + r2*.010);
+  gl_FragColor = vec4(c, 1.);
+  #else
+  ao *= .62 + .38*smoothstep(0., 8., vW.y);
+  float tide = vW.y + (broad - .5)*1.8 + (grain - .5)*.9;
+  alb *= mix(.32, 1., smoothstep(1.2, 4.4, tide));
+  alb = mix(alb, vec3(.60, .58, .50), (smoothstep(1.5, 2.3, tide) - smoothstep(2.3, 3.5, tide))*.5);
+  float veg = smoothstep(.40, .70, N.y + (broad - .5)*.9 + (grain - .5)*.35)*smoothstep(4., 9., vW.y + broad*4.);
+  veg = max(veg, smoothstep(.66, .78, vnoise(vec3(vW.x*.16, vW.y*.045, vW.z*.16) + 40.))*.88*smoothstep(8., 15., vW.y));
+  alb = mix(alb, mix(vec3(.045, .095, .030), vec3(.205, .275, .070), clamp(grain*1.15 - .1, 0., 1.)), veg);
+  float sh = sunlit(vW, N);
+  vec3 c = lit(alb, B, vW, ao, sh, 0.);
+  c += uSunCol*alb*pow(clamp(1. - dot(N, V), 0., 1.), 3.)*max(dot(-V, uSunDir), 0.)*.40*sh;
+  gl_FragColor = vec4(fogged(c, vW), 1.);
+  #endif
+}`;
+const rockMat = shader(ROCK_VERT, ROCK_FRAG);
+const isleMat = shader(ROCK_VERT, ROCK_FRAG, { defines: { HOLED: 1 }, uniforms: MOUTHS });
+const caveMat = shader(ROCK_VERT, ROCK_FRAG, { defines: { CAVE: 1 }, uniforms: MOUTHS });
+
+const leafMat = shader(/* glsl */`
+varying vec3 vW, vN;
+varying float vT;
+void main(){
+  vec4 p = instanceMatrix*vec4(position, 1.);
+  vec3 o = instanceMatrix[3].xyz;
+  vT = fract(sin(dot(o.xz, vec2(12.9898, 78.233)))*43758.5453);
+  p.xz += sin(uTime*1.3 + o.x*.21 + o.z*.17 + p.y*.4)*.06*position.y;
+  vW = p.xyz;
+  vN = mat3(instanceMatrix)*normal;
+  gl_Position = projectionMatrix*viewMatrix*p;
+}`, /* glsl */`
+varying vec3 vW, vN;
+varying float vT;
+void main(){
+  if(uClip > .5 && vW.y < 0.) discard;
+  vec3 N = normalize(vN), V = normalize(cameraPosition - vW);
+  float n = vnoise(vW*1.7)*.55 + vnoise(vW*4.6)*.45;
+  if(abs(dot(N, V)) < (n - .22)*.8) discard;                       // ragged, leafy outline
+  vec3 alb = mix(vec3(.030, .072, .024), vec3(.185, .265, .060), clamp(n*1.25 - .18 + N.y*.16, 0., 1.));
+  alb = mix(alb, alb*vec3(1.55, 1.08, .62), smoothstep(.55, 1., vT));
+  alb = mix(alb, alb*vec3(.62, .92, 1.05), smoothstep(.35, 0., vT));
+  vec3 B = normalize(N + (vec3(vnoise(vW*2.6), vnoise(vW*2.6 + 9.), vnoise(vW*2.6 + 17.)) - .5)*1.1);
+  float sh = sunlit(vW, N);
+  vec3 c = lit(alb, B, vW, .55 + .45*smoothstep(-.6, .5, N.y), sh, 0.);
+  c += alb*uSunCol*pow(max(dot(-V, uSunDir), 0.), 3.)*.45*sh;       // light through the leaves
+  gl_FragColor = vec4(fogged(c, vW), 1.);
+}`);
+
+/* Everything built: rails, columns, timber, boats, the train. aSurf = gloss, glow. */
+const PAINT_VERT = /* glsl */`
+attribute vec3 aCol;
+attribute vec2 aSurf;
+varying vec3 vW, vN, vC;
+varying vec2 vS;
+void main(){
+  vec4 p = vec4(position, 1.);
+  vec3 n = normal;
+  #ifdef USE_INSTANCING
+  p = instanceMatrix*p;
+  n = mat3(instanceMatrix)*n;
+  #endif
+  vec4 w = modelMatrix*p;
+  vW = w.xyz;
+  vN = mat3(modelMatrix)*n;
+  vC = aCol;
+  vS = aSurf;
+  gl_Position = projectionMatrix*viewMatrix*w;
+}`;
+const PAINT_FRAG = /* glsl */`
+varying vec3 vW, vN, vC;
+varying vec2 vS;
+void main(){
+  if(uClip > .5 && vW.y < 0.) discard;
+  vec3 N = normalize(vN), V = normalize(cameraPosition - vW);
+  if(!gl_FrontFacing) N = -N;
+  float cv = caveAt(vW), sh = sunlit(vW, N), g = vS.x;
+  vec3 alb = vC*(.90 + .20*vnoise(vW*3.1));
+  alb *= mix(.45, 1., smoothstep(.1, 1.8, vW.y));                  // damp at the waterline
+  vec3 c = lit(alb, N, vW, .62 + .38*smoothstep(-1., .6, N.y), sh, cv);
+  vec3 H = normalize(uSunDir + V);
+  c += uSunCol*sh*(1. - cv)*pow(max(dot(N, H), 0.), mix(14., 260., g))*g*1.5*step(0., dot(N, uSunDir));
+  vec3 R = reflect(-V, N);
+  float fr = pow(clamp(1. - dot(N, V), 0., 1.), 5.);
+  c += mix(uAmbGnd*.4, skyBase(R), smoothstep(-.25, .15, R.y))*(.035 + .55*fr)*g*(1. - .95*cv);
+  vec3 L = normalize(uLampPos - vW);
+  c += uLampCol*pow(max(dot(N, normalize(L + V)), 0.), 60.)*g*.12;
+  c += vC*vS.y*(.10 + 1.25*uLamps);
+  #ifdef SEAT
+  gl_FragColor = vec4(c, 0.);
+  #else
+  gl_FragColor = vec4(mix(fogged(c, vW), c, cv), 1.);
+  #endif
+}`;
+const paintMat = shader(PAINT_VERT, PAINT_FRAG, { side: THREE.DoubleSide });
+const seatMat = shader(PAINT_VERT, PAINT_FRAG, { side: THREE.DoubleSide, defines: { SEAT: 1 } });
+
+const depthMat = new THREE.ShaderMaterial({
+  vertexShader: `
+void main(){
+  vec4 p = vec4(position, 1.);
+  #ifdef USE_INSTANCING
+  p = instanceMatrix*p;
+  #endif
+  gl_Position = projectionMatrix*viewMatrix*modelMatrix*p;
+}`,
+  fragmentShader: `void main(){ gl_FragColor = vec4(1.); }`,
+  side: THREE.DoubleSide
+});
+
+const skyMat = shader(/* glsl */`
+varying vec3 vD;
+void main(){
+  vD = transpose(mat3(viewMatrix))*vec3(position.x/projectionMatrix[0][0], position.y/projectionMatrix[1][1], -1.);
+  gl_Position = vec4(position.xy, 1., 1.);
+}`, /* glsl */`
+varying vec3 vD;
+uniform vec3 uDisc, uCloudLit, uCloudDark;
+uniform float uDiscCos;
+void main(){
+  vec3 rd = normalize(vD);
+  float sd = dot(rd, uSunDir);
+  vec2 cl = cloudField(rd);
+  vec3 c = skyBase(rd) + uDisc*smoothstep(uDiscCos, uDiscCos + .00008, sd);
+  vec3 cc = mix(uCloudDark, uCloudLit, cl.y) + uGlow*.40*pow(max(sd, 0.), 7.);
+  c = mix(c, cc, cl.x*.94);
+  gl_FragColor = vec4(c, 1.);
+}`, { depthWrite: false });
+
+const seaMat = shader(/* glsl */`
+varying vec3 vW;
+void main(){
+  vec4 w = modelMatrix*vec4(position, 1.);
+  vW = w.xyz;
+  gl_Position = projectionMatrix*viewMatrix*w;
+}`, /* glsl */`
+varying vec3 vW;
+uniform sampler2D uWaves, uMirror;
+uniform mat4 uMirrorMat;
+uniform float uMirrorOn;
+uniform vec3 uDeep, uShal;
+void main(){
+  vec3 V = cameraPosition - vW;
+  float dist = length(V);
+  V /= dist;
+  vec2 shore = shoreAt(vW), p = vW.xz;
+  float cv = shore.y;
+  vec2 s1 = texture2D(uWaves, p*.0085 + vec2(uTime*.0060, uTime*.0035)).rg - .5;
+  vec2 s2 = texture2D(uWaves, p*.031 + vec2(-uTime*.012, uTime*.010)).rg - .5;
+  vec2 s3 = texture2D(uWaves, p*.115 + vec2(uTime*.030, -uTime*.026)).rg - .5;
+  float gusts = .45 + 1.1*vnoise(vec3(p.x*.011 + uTime*.03, 5.5, p.y*.011));    // patches of calm and ruffled water
+  vec2 sl = (s1*.36 + s2*.34 + s3*.24)*gusts*mix(1., .28, cv)/(1. + dist*.0032);
+  vec3 N = normalize(vec3(-sl.x, 1., -sl.y));
+
+  vec3 R = reflect(-V, N);
+  vec3 mirror = skyBase(vec3(R.x, abs(R.y), R.z))*(1. - cv);
+  if(uMirrorOn > .5){
+    vec4 q = uMirrorMat*vec4(vW, 1.);
+    vec3 tilt = mat3(viewMatrix)*vec3(N.x, 0., N.z);
+    vec2 uv = q.xy/q.w + vec2(tilt.x, tilt.y + tilt.z)*vec2(.20, .40);
+    mirror = textureLod(uMirror, clamp(uv, .002, .998), 0.).rgb;
+  }
+  float F = .02 + .98*pow(clamp(1. - dot(N, V), 0., 1.), 5.);
+
+  float sun = sunlit(vW, vec3(0., 1., 0.))*(1. - cv);
+  vec3 body = mix(uDeep, uShal, clamp(exp(-shore.x/9.)*.85*(1. - cv) + .10 + s1.x*.42 + s2.y*.18, 0., 1.));
+  vec3 light = uAmbSky*1.1*(1. - .97*cv) + uSunCol*(uSunDir.y*.40 + .05)*sun;
+  vec3 c = body*light + uShal*uSunCol*sun*pow(max(dot(-V, uSunDir), 0.), 4.)*max(sl.x + sl.y + .05, 0.)*.5;
+  c = mix(c, mirror, F);
+  float g = max(dot(R, uSunDir), 0.);
+  c += uSunCol*sun*(pow(g, 900.)*13. + pow(g, 130.)*.8);
+  c += uLampCol*pow(max(dot(R, normalize(uLampPos - vW)), 0.), 60.)*.4/(1. + dist*dist*.004);
+
+  float fn = vnoise(vec3(p*.34, uTime*.25)), fine = vnoise(vec3(p*1.9, uTime*.5));
+  float band = smoothstep(.60, .96, .5 + .5*sin(shore.x*1.45 - uTime*1.1 + fn*5.))*exp(-shore.x*.20)*smoothstep(.38, .70, fn*.6 + fine*.4);
+  float surf = smoothstep(1.9, .1, shore.x + fine*1.4);
+  c = mix(c, vec3(.80, .88, .88)*(uAmbSky + uSunCol*(uSunDir.y*.5 + .10)*sun), clamp(band*.6 + surf*.85, 0., 1.)*(1. - cv));
+  gl_FragColor = vec4(mix(fogged(c, vW), c, cv), 1.);
+}`, { uniforms: { uMirror: { value: null }, uMirrorMat: { value: new THREE.Matrix4() }, uMirrorOn: { value: 0 } } });
+
+const fallsMat = shader(/* glsl */`
+varying vec3 vW;
+varying vec2 vU;
+void main(){
+  vU = uv;
+  vW = (modelMatrix*vec4(position, 1.)).xyz;
+  gl_Position = projectionMatrix*viewMatrix*vec4(vW, 1.);
+}`, /* glsl */`
+varying vec3 vW;
+varying vec2 vU;
+void main(){
+  if(uClip > .5 && vW.y < 0.) discard;
+  float run = vW.y + uTime*17.;
+  float s = vnoise(vec3(vU.x*24., run*.13, 3.))*.6 + vnoise(vec3(vU.x*66., run*.21 + uTime*2., 9.))*.4;
+  float edge = smoothstep(0., .18, vU.x + s*.07)*smoothstep(1., .82, vU.x - s*.07);
+  float a = smoothstep(.20, .60, s*.8 + edge*.30 - .06)*edge;
+  vec3 c = mix(uAmbSky*.45 + vec3(.0, .02, .025), vec3(.9, .96, 1.)*(uAmbSky*1.15 + uSunCol*.20 + uHorizon*.30), smoothstep(.28, .72, s));
+  gl_FragColor = vec4(fogged(c, vW), a*.93);
+}`, { ...VEIL, side: THREE.DoubleSide });
+
+/* Points of light: bulbs, glowworms, motes, stars. aDot = size in metres, phase. */
+const DOT_VERT = /* glsl */`
+attribute vec3 aCol;
+attribute vec2 aDot;
+uniform float uMinPx, uGain;
+varying vec3 vC;
+void main(){
+  vec3 p = position;
+  float k = uGain;
+  #ifdef STARS
+  vec4 mv = vec4(mat3(viewMatrix)*p, 1.);
+  gl_Position = projectionMatrix*mv;
+  gl_Position.z = gl_Position.w*.99999;
+  gl_PointSize = aDot.x*max(uPix/500., .8);
+  k *= smoothstep(.02, .25, normalize(p).y)*(1. - cloudField(normalize(p)).x)*(.75 + .25*sin(uTime*2. + aDot.y*60.));
+  #else
+  #ifdef DRIFT
+  p += vec3(sin(uTime*.5 + aDot.y*40.), sin(uTime*.37 + aDot.y*70.)*.6, cos(uTime*.43 + aDot.y*55.))*1.2;
+  #endif
+  vec4 mv = viewMatrix*vec4(p, 1.);
+  gl_Position = projectionMatrix*mv;
+  float px = aDot.x*uPix*projectionMatrix[1][1]/max(-mv.z, .05);
+  gl_PointSize = clamp(px, uMinPx, 80.);
+  k *= mix(.18, 1., min(px/uMinPx, 1.))*smoothstep(.5, 2.4, -mv.z);
+  #ifdef CHASE
+  k *= .45 + 1.1*pow(.5 + .5*sin(aDot.y*.22 - uTime*4.5), 5.);
+  #endif
+  #ifdef TWINKLE
+  k *= .60 + .40*sin(uTime*(.8 + aDot.y*2.2) + aDot.y*90.);
+  #endif
+  #ifndef CLEAR
+  k *= clearAir(p);
+  #endif
+  if(uClip > .5 && p.y < 0.) k = 0.;
+  #endif
+  vC = aCol*k;
+}`;
+const DOT_FRAG = /* glsl */`
+varying vec3 vC;
+void main(){
+  float d = length(gl_PointCoord - .5)*2.;
+  float a = exp(-d*d*5.)*smoothstep(1., .7, d);
+  #ifdef CORE
+  a += smoothstep(.36, .10, d)*1.6;
+  #endif
+  gl_FragColor = vec4(vC*a, 0.);
+}`;
+const dotMat = (defines, minPx, gain) => shader(DOT_VERT, DOT_FRAG, { ...ADD, defines, uniforms: { uMinPx: { value: minPx }, uGain: gain } });
+
+/* ------------------------------------------------------------------ */
+/*  Building things out of tubes and boxes                             */
+/* ------------------------------------------------------------------ */
+const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const tone = hex => new THREE.Color(hex);
+const T1 = v3(), T2 = v3(), T3 = v3(), T4 = v3(), NM = new THREE.Matrix3();
+const place = (x, y, z, ry = 0, rx = 0, rz = 0, sx = 1, sy = sx, sz = sx) => new THREE.Matrix4().compose(
+  v3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), v3(sx, sy, sz));
+
+/* normal, then two edges whose cross product is that normal */
+const BOX_FACES = [
+  [1, 0, 0, 0, 1, 0, 0, 0, 1], [-1, 0, 0, 0, 0, 1, 0, 1, 0],
+  [0, 1, 0, 0, 0, 1, 1, 0, 0], [0, -1, 0, 1, 0, 0, 0, 0, 1],
+  [0, 0, 1, 1, 0, 0, 0, 1, 0], [0, 0, -1, 0, 1, 0, 1, 0, 0]
+];
+const BOX_CORNERS = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+
+class Mesher {
+  constructor() { this.p = []; this.n = []; this.c = []; this.s = []; this.i = []; this.count = 0; }
+  vert(x, y, z, nx, ny, nz, col, gloss, glow) {
+    this.p.push(x, y, z); this.n.push(nx, ny, nz); this.c.push(col.r, col.g, col.b); this.s.push(gloss, glow);
+    return this.count++;
+  }
+  quad(a, b, c, d) { this.i.push(a, b, c, a, c, d); }
+  tube(a, b, r0, r1, sides, col, gloss = 0.4, glow = 0, capped = false) {
+    const d = T1.subVectors(b, a).normalize(), flat = Math.abs(d.y) > 0.9;
+    const u = T2.set(flat ? 1 : 0, flat ? 0 : 1, 0).cross(d).normalize(), w = T3.crossVectors(d, u);
+    const base = this.count;
+    for (let k = 0; k < sides; k++) {
+      const q = k / sides * TAU, ca = Math.cos(q), sa = Math.sin(q);
+      const nx = u.x * ca + w.x * sa, ny = u.y * ca + w.y * sa, nz = u.z * ca + w.z * sa;
+      this.vert(a.x + nx * r0, a.y + ny * r0, a.z + nz * r0, nx, ny, nz, col, gloss, glow);
+      this.vert(b.x + nx * r1, b.y + ny * r1, b.z + nz * r1, nx, ny, nz, col, gloss, glow);
+    }
+    for (let k = 0; k < sides; k++) {
+      const i = base + k * 2, j = base + ((k + 1) % sides) * 2;
+      this.quad(i, j, j + 1, i + 1);
+    }
+    if (capped) {
+      const mid = this.vert(b.x, b.y, b.z, d.x, d.y, d.z, col, gloss, glow), ring = this.count;
+      for (let k = 0; k < sides; k++) {
+        const o = (base + k * 2 + 1) * 3;
+        this.vert(this.p[o], this.p[o + 1], this.p[o + 2], d.x, d.y, d.z, col, gloss, glow);
+      }
+      for (let k = 0; k < sides; k++) this.i.push(mid, ring + k, ring + (k + 1) % sides);
+    }
+    return this;
+  }
+  box(m, sx, sy, sz, col, gloss = 0.15, glow = 0) {
+    const e = m.elements, hx = sx / 2, hy = sy / 2, hz = sz / 2;
+    for (const [nx, ny, nz, tx, ty, tz, bx, by, bz] of BOX_FACES) {
+      const wx = e[0] * nx + e[4] * ny + e[8] * nz, wy = e[1] * nx + e[5] * ny + e[9] * nz, wz = e[2] * nx + e[6] * ny + e[10] * nz;
+      const ids = BOX_CORNERS.map(([p, q]) => {
+        const x = (nx + tx * p + bx * q) * hx, y = (ny + ty * p + by * q) * hy, z = (nz + tz * p + bz * q) * hz;
+        return this.vert(e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14], wx, wy, wz, col, gloss, glow);
+      });
+      this.quad(ids[0], ids[1], ids[2], ids[3]);
+    }
+    return this;
+  }
+  add(geo, m, col, gloss = 0.2, glow = 0) {
+    const p = geo.attributes.position, n = geo.attributes.normal, base = this.count;
+    NM.getNormalMatrix(m);
+    for (let k = 0; k < p.count; k++) {
+      T1.fromBufferAttribute(p, k).applyMatrix4(m);
+      T2.fromBufferAttribute(n, k).applyMatrix3(NM).normalize();
+      this.vert(T1.x, T1.y, T1.z, T2.x, T2.y, T2.z, col, gloss, glow);
+    }
+    if (geo.index) for (let k = 0; k < geo.index.count; k++) this.i.push(base + geo.index.getX(k));
+    else for (let k = 0; k < p.count; k++) this.i.push(base + k);
+    return this;
+  }
+  build() {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
+    g.setAttribute('aCol', new THREE.Float32BufferAttribute(this.c, 3));
+    g.setAttribute('aSurf', new THREE.Float32BufferAttribute(this.s, 2));
+    g.setIndex(new THREE.BufferAttribute(new Uint32Array(this.i), 1));
+    return g;
+  }
+}
+
+/* Static mesh, by default also drawn into the shadow map and the sea's mirror. */
+function put(geo, mat, { shadow = true, mirror = true, order = 0 } = {}) {
+  const m = new THREE.Mesh(geo, mat);
+  if (shadow) m.layers.enable(LAYER_SHADOW);
+  if (mirror) m.layers.enable(LAYER_MIRROR);
+  m.renderOrder = order;
+  m.matrixAutoUpdate = false;
+  scene.add(m);
+  return m;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Rails, ties, lift hardware and columns                             */
+/* ------------------------------------------------------------------ */
+const RED = tone('#d8431f'), RED_DARK = tone('#a83213'), STEEL = tone('#d8d3c6'), PALE = tone('#e6e2d6'), IRON = tone('#2c3335'), CONCRETE = tone('#8f9088');
+const SPINE = HEART + 0.66;
+
+/* a point fixed to the track: sample i, metres right, metres up from the rider's chest */
+const onTrack = (i, a, b, out = v3()) => {
+  const c = track.wrap(i) * 3, { pos, rgt, upv } = track;
+  return out.set(pos[c] + rgt[c] * a + upv[c] * b, pos[c + 1] + rgt[c + 1] * a + upv[c + 1] * b, pos[c + 2] + rgt[c + 2] * a + upv[c + 2] * b);
+};
+
+function sweep(m, i0, i1, step, a, b, r, sides, colOf, gloss) {
+  let last = -1;
+  for (let i = i0; ; i = Math.min(i + step, i1)) {
+    const c = track.wrap(i) * 3, { rgt, upv } = track, base = m.count;
+    onTrack(i, a, b, T4);
+    for (let k = 0; k < sides; k++) {
+      const q = k / sides * TAU, ca = Math.cos(q), sa = Math.sin(q);
+      const nx = rgt[c] * ca + upv[c] * sa, ny = rgt[c + 1] * ca + upv[c + 1] * sa, nz = rgt[c + 2] * ca + upv[c + 2] * sa;
+      m.vert(T4.x + nx * r, T4.y + ny * r, T4.z + nz * r, nx, ny, nz, colOf(k), gloss, 0);
+    }
+    if (last >= 0) for (let k = 0; k < sides; k++) { const n = (k + 1) % sides; m.quad(last + k, base + k, base + n, last + n); }
+    last = base;
+    if (i === i1) break;
+  }
+}
+function ribbon(m, i0, i1, step, a0, b0, a1, b1, col) {
+  let last = -1;
+  for (let i = i0; ; i = Math.min(i + step, i1)) {
+    const c = track.wrap(i) * 3, u = track.upv, base = m.count;
+    onTrack(i, a0, b0, T4); m.vert(T4.x, T4.y, T4.z, u[c], u[c + 1], u[c + 2], col, 0.1, 0);
+    onTrack(i, a1, b1, T4); m.vert(T4.x, T4.y, T4.z, u[c], u[c + 1], u[c + 2], col, 0.1, 0);
+    if (last >= 0) m.quad(last, last + 1, base + 1, base);
+    last = base;
+    if (i === i1) break;
+  }
+}
+
+/* Would a leg from a to b come within reach of a train somewhere else on the circuit? */
+function legIsClear(a, b, own) {
+  const { pos, N } = track;
+  for (let k = 0; k <= 9; k++) {
+    const x = lerp(a.x, b.x, k / 9), y = lerp(a.y, b.y, k / 9), z = lerp(a.z, b.z, k / 9);
+    for (let j = 0; j < N; j += 3) {
+      const off = Math.abs(j - own);
+      if (Math.min(off, N - off) < 34) continue;
+      const c = j * 3, dy = pos[c + 1] - y;
+      if (dy > 8 || dy < -8) continue;
+      const dx = pos[c] - x, dz = pos[c + 2] - z;
+      if (dx * dx + dz * dz + dy * dy * 0.25 < 14) return false;
+    }
+  }
+  return true;
+}
+function footing(m, x, z) { m.tube(v3(x, -3, z), v3(x, 0.9, z), 1.15, 0.95, 10, CONCRETE, 0.05, 0, true); }
+
+function support(m, i) {
+  const { upv, tan } = track, c = track.wrap(i) * 3;
+  if (upv[c + 1] < 0.32) return;
+  const top = onTrack(i, 0, -SPINE), h = top.y;
+  if (h < 13) {
+    const foot = v3(top.x, -4, top.z);
+    if (!legIsClear(top, foot, i)) return;
+    m.tube(foot, top, 0.30, 0.24, 9, PALE, 0.35);
+    footing(m, top.x, top.z);
+    return;
+  }
+  const flat = Math.hypot(tan[c], tan[c + 2]) || 1, sx = -tan[c + 2] / flat, sz = tan[c] / flat, spread = 1.2 + h * 0.115, r = 0.26 + h * 0.0032;
+  const legs = [-1, 1].map(q => v3(top.x + sx * spread * q, -4, top.z + sz * spread * q)).map(f => legIsClear(top, f, i) ? f : null);
+  for (const f of legs) if (f) { m.tube(f, top, r, r * 0.72, 9, PALE, 0.35); footing(m, f.x, f.z); }
+  if (legs[0] && legs[1]) {
+    for (let y = h - 9; y > 4; y -= 13) {
+      const k = (h - y) / (h + 4), a = v3().lerpVectors(top, legs[0], k), b = v3().lerpVectors(top, legs[1], k);
+      m.tube(a, b, 0.13, 0.13, 6, PALE, 0.35);
+      const k2 = Math.min((h - y + 13) / (h + 4), 0.97);
+      if (h > 34) m.tube(a, v3().lerpVectors(top, legs[1], k2), 0.08, 0.08, 5, PALE, 0.35);
+    }
+  }
+}
+
+{
+  const { N, ds, S } = track, CHUNK = 216;
+  const inLift = i => i * ds > S.lift - 4 && i * ds < S.crest - 4;
+  const inLoop = i => i * ds > S.loop + 14 && i * ds < S.hill - 34;
+  const railTone = k => k === 2 ? STEEL : RED, spineTone = () => RED_DARK, ironTone = () => IRON, paleTone = () => PALE;
+  const a = v3(), b = v3(), c = v3();
+  for (let i0 = 0; i0 < N; i0 += CHUNK) {
+    const i1 = Math.min(i0 + CHUNK, N), m = new Mesher();
+    sweep(m, i0, i1, 2, -0.58, -HEART, 0.085, 8, railTone, 0.75);
+    sweep(m, i0, i1, 2, 0.58, -HEART, 0.085, 8, railTone, 0.75);
+    sweep(m, i0, i1, 2, 0, -SPINE, 0.23, 9, spineTone, 0.5);
+    for (let i = i0; i < i1; i++) {
+      if (i % 3 === 0) {
+        onTrack(i, -0.58, -HEART - 0.05, a); onTrack(i, 0.58, -HEART - 0.05, b); onTrack(i, 0, -SPINE + 0.12, c);
+        m.tube(a, c, 0.055, 0.075, 5, RED, 0.45);
+        m.tube(b, c, 0.055, 0.075, 5, RED, 0.45);
+        onTrack(i, -0.5, -HEART - 0.14, a); onTrack(i, 0.5, -HEART - 0.14, b);
+        m.tube(a, b, 0.05, 0.05, 5, RED, 0.45);
+      }
+      if (i % 6 === 0 && inLift(i)) {
+        m.tube(onTrack(i, 1.9, -HEART - 0.1, a), onTrack(i, 1.9, -HEART + 0.95, b), 0.028, 0.028, 5, PALE, 0.3);
+        m.tube(onTrack(i, 0, -SPINE, a), onTrack(i, 1.85, -HEART - 0.14, b), 0.05, 0.04, 5, PALE, 0.3);
+      }
+      if (i % 28 === 14) {
+        const s = i * ds;
+        if (s > S.launch + 14 && s < track.L - 6 && !inLoop(i)) support(m, i);
+      }
+    }
+    // chain trough and the maintenance walkway beside the lift
+    const l0 = Math.max(i0, Math.ceil((S.lift - 4) / ds)), l1 = Math.min(i1, Math.floor((S.crest - 4) / ds));
+    if (l1 > l0) {
+      sweep(m, l0, l1, 2, 0, -HEART - 0.05, 0.10, 4, ironTone, 0.6);
+      ribbon(m, l0, l1, 2, 1.2, -HEART - 0.12, 1.88, -HEART - 0.12, CONCRETE);
+      sweep(m, l0, l1, 4, 1.9, -HEART + 0.95, 0.03, 5, paleTone, 0.4);
+      sweep(m, l0, l1, 4, 1.9, -HEART + 0.45, 0.02, 4, paleTone, 0.4);
+    }
+    put(m.build(), paintMat);
+  }
+
+  // The loop: a column at each flank, and a gallows standing on the rock bridge that holds the top.
+  let west = -1, east = -1, high = -1;
+  for (let i = Math.ceil(S.loop / ds); i < S.hill / ds - 30; i++) {
+    const p = i * 3;
+    if (west < 0 || track.pos[p] < track.pos[west * 3]) { if (track.pos[p + 1] > 20) west = i; }
+    if (east < 0 || track.pos[p] > track.pos[east * 3]) { if (track.pos[p + 1] > 20) east = i; }
+    if (high < 0 || track.pos[p + 1] > track.pos[high * 3 + 1]) high = i;
+  }
+  const m = new Mesher();
+  for (const [i, side] of [[west, -1], [east, 1]]) {
+    const p = onTrack(i, 0, -SPINE), x = p.x + side * 0.55;
+    m.tube(v3(x, -4, p.z), v3(x, p.y + 3, p.z), 0.62, 0.42, 12, PALE, 0.35, 0, true);
+    for (const y of [-2.4, 0, 2.4]) m.tube(v3(x, p.y + y, p.z), onTrack(i + Math.round(y * side * -2), 0, -SPINE), 0.12, 0.12, 6, PALE, 0.35);
+    footing(m, x, p.z);
+  }
+  const t = onTrack(high, 0, -SPINE);
+  for (const q of [-1, 1]) {
+    m.tube(v3(t.x, 24, t.z + 10.5 * q), v3(t.x, t.y + 1.1, t.z + 8 * q), 0.60, 0.40, 12, PALE, 0.35, 0, true);
+    m.tube(v3(t.x, t.y - 5, t.z + 8.6 * q), v3(t.x, t.y + 0.6, t.z + 2.4 * q), 0.13, 0.13, 6, PALE, 0.35);
+  }
+  m.tube(v3(t.x, t.y + 0.62, t.z - 9.4), v3(t.x, t.y + 0.62, t.z + 9.4), 0.38, 0.38, 10, PALE, 0.35);
+  put(m.build(), paintMat);
+}
+await breathe();
+
+/* ------------------------------------------------------------------ */
+/*  The bay: limestone towers fitted around the track                  */
+/* ------------------------------------------------------------------ */
+$('veilMsg').textContent = 'Raising the towers';
+await breathe();
+
+/* rad(angle, height) is the one description of a rock's surface: mesh, cave mouths, waterfall and surf all read it. */
+function rockShape(o) {
+  const { x, z, r, h, seed, sh = 0.7, tp = 0.8, fa = 1.25, rough = 0.42, fl = 0.085, le = 0.045, around = null } = o;
+  const ys = h * sh;
+  const rad = (th, y) => {
+    const c = Math.cos(th), s = Math.sin(th), base = around ? around(th) : r;
+    const lumps = fbm3(c * fa + seed, y * 0.03 + seed * 0.37, s * fa - seed, 3) * rough;
+    const flutes = noise3(c * fa * 3.4 + seed * 1.7, y * 0.035, s * fa * 3.4) * fl;
+    const ledges = noise3(seed * 3.1 + c * fa * 0.5, y * 0.33, s * fa * 0.5) * le;
+    const notch = Math.min(0.2, 1.9 / base) * Math.exp(-(((y - 1.4) / 2.6) ** 2));
+    return base * lerp(1.03, tp, clamp(y / ys, 0, 1)) * clamp(1 + lumps + flutes + ledges - notch, 0.66, 1.17);
+  };
+  return { x, z, r, h, ys, seed, rad };
+}
+function finishRock(pos, idx) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(new THREE.BufferAttribute(new Uint32Array(idx), 1));
+  g.computeVertexNormals();
+  return g;
+}
+function rockGeo(o, seg, rows, caps) {
+  const pos = [], idx = [], rise = o.h - o.ys, heights = [-7, -2, 0, 1.4, 3.2, 6];
+  for (let j = 1; j <= rows; j++) heights.push(6 + (o.ys - 6) * j / rows);
+  for (const y of heights) for (let k = 0; k < seg; k++) {
+    const th = k / seg * TAU, q = o.rad(th, y);
+    pos.push(o.x + Math.cos(th) * q, y, o.z + Math.sin(th) * q);
+  }
+  for (let j = 1; j <= caps; j++) {
+    const a = j / caps * Math.PI / 2, y = o.ys + rise * Math.sin(a), f = Math.cos(a);
+    for (let k = 0; k < seg; k++) {
+      const th = k / seg * TAU, q = o.rad(th, o.ys) * f, px = o.x + Math.cos(th) * q, pz = o.z + Math.sin(th) * q;
+      pos.push(px, y + noise3(px * 0.1, o.seed, pz * 0.1) * Math.min(rise, 14) * 0.22 * (1 - f * f), pz);
+    }
+  }
+  const rings = heights.length + caps;
+  for (let j = 0; j < rings - 1; j++) for (let k = 0; k < seg; k++) {
+    const a = j * seg + k, b = j * seg + (k + 1) % seg;
+    idx.push(a, a + seg, b + seg, a, b + seg, b);
+  }
+  return finishRock(pos, idx);
+}
+/* A ring of rock standing upright across the track: sea arches and cave mouths. (ax, az) is the direction through it. */
+function rockRing({ x, y, z, ax, az, major, minor, seed, tall = 1, crown = 0.3, segs = 44, sides = 14 }) {
+  const pos = [], idx = [];
+  for (let i = 0; i < segs; i++) {
+    const p = i / segs * TAU, cp = Math.cos(p), sp = Math.sin(p);
+    for (let j = 0; j < sides; j++) {
+      const q = j / sides * TAU, cq = Math.cos(q), sq = Math.sin(q);
+      const n = fbm3(cp * 2.6 + seed + cq * 0.8, sp * 2.6 + sq * 0.8, seed * 0.7 + cq * 0.6, 3) * 0.62;
+      const mm = minor * (1 + crown * Math.max(sp, 0)) * (1 + clamp(n, -0.3, cq < 0 ? 0.12 : 0.45));
+      const out = major + mm * cq;
+      pos.push(x - az * cp * out + ax * mm * 1.15 * sq, y + sp * (major * tall + mm * cq), z + ax * cp * out + az * mm * 1.15 * sq);
+    }
+  }
+  for (let i = 0; i < segs; i++) for (let j = 0; j < sides; j++) {
+    const i2 = (i + 1) % segs, j2 = (j + 1) % sides;
+    const a = i * sides + j, b = i * sides + j2, c = i2 * sides + j2, d = i2 * sides + j;
+    idx.push(a, b, c, a, c, d);
+  }
+  return finishRock(pos, idx);
+}
+/* The natural bridge that the loop is wrapped around, running along z. */
+function rockBridge(x, z0, z1, y0, y1, lift, r, seed) {
+  const pos = [], idx = [], segs = 40, sides = 16;
+  for (let i = 0; i <= segs; i++) {
+    const t = i / segs, end = Math.abs(t * 2 - 1);
+    for (let j = 0; j < sides; j++) {
+      const q = j / sides * TAU, cq = Math.cos(q), sq = Math.sin(q);
+      const n = fbm3(cq * 1.3 + seed, t * 7, sq * 1.3, 3) * 0.5;
+      const m = r * (1 + 0.9 * end ** 4) * (1 + clamp(n, -0.22, 0.2));
+      pos.push(x + cq * m, lerp(y0, y1, t) + lift * 4 * t * (1 - t) + sq * m * 0.92, lerp(z0, z1, t));
+    }
+  }
+  for (let i = 0; i < segs; i++) for (let j = 0; j < sides; j++) {
+    const j2 = (j + 1) % sides, a = i * sides + j, b = i * sides + j2;
+    idx.push(a, b, b + sides, a, b + sides, a + sides);
+  }
+  return finishRock(pos, idx);
+}
+function joinRocks(list) {
+  const pos = [], nor = [], idx = [];
+  let base = 0;
+  for (const g of list) {
+    for (const v of g.attributes.position.array) pos.push(v);
+    for (const v of g.attributes.normal.array) nor.push(v);
+    for (const v of g.index.array) idx.push(v + base);
+    base += g.attributes.position.count;
+    g.dispose();
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setIndex(new THREE.BufferAttribute(new Uint32Array(idx), 1));
+  return g;
+}
+
+/* Shrubs and small trees, collected per 170 m cell and drawn as instances. */
+const groves = new Map();
+const groveR = rng(5150);
+function plant(x, y, z, size) {
+  const { pos, N } = track, reach = (size * 1.35 + 3.2) ** 2;
+  for (let i = 0; i < N; i += 5) {
+    const c = i * 3, dx = pos[c] - x, dy = pos[c + 1] - y, dz = pos[c + 2] - z;
+    if (dx * dx + dy * dy + dz * dz < reach) return;
+  }
+  const key = Math.floor(x / 170) + ',' + Math.floor(z / 170);
+  if (!groves.has(key)) groves.set(key, []);
+  groves.get(key).push([x, y, z, size, groveR() * TAU, 0.72 + groveR() * 0.55]);
+}
+function overgrow(geo, density, small, large, from = 10) {
+  const p = geo.attributes.position, n = geo.attributes.normal;
+  for (let k = 0; k < p.count - 1; k++) {
+    const y = p.getY(k);
+    if (y < from) continue;
+    const ny = n.getY(k), step = Math.min(Math.hypot(p.getX(k + 1) - p.getX(k), p.getZ(k + 1) - p.getZ(k)), 5);
+    const chance = ny > 0.36 ? step * density : ny > -0.15 ? 0.022 : 0;
+    if (groveR() < chance) {
+      const s = lerp(small, large, groveR() ** 1.6) * (ny > 0.36 ? 1 : 0.6);
+      plant(p.getX(k), y + s * 0.25, p.getZ(k), s);
+    }
+  }
+}
+
+const pillars = [], rockR = rng(2024);
+const shut = [ // keep-out rectangles: harbour, village, loop, the view out of the cave, both arches
+  [-90, 10, -14, 14], [-100, 24, 194, 308], [46, 96, 184, 296], [-474, -396, -8, 145], [186, 256, 112, 166], [-276, -216, -38, 38]
+];
+const isle = rockShape({
+  x: -378, z: 214, r: 90, h: 82, sh: 0.8, seed: 9.3, tp: 0.9, fa: 3.2, rough: 0.16, fl: 0.035, le: 0.018,
+  around: th => 1 / Math.hypot(Math.cos(th) / 96, Math.sin(th) / 86)
+});
+function raise(x, z, want, h, { min = 5.5, clear = 6, hero = false } = {}) {
+  const r = Math.min(want, (track.gap(x, z, h) - clear) / 1.17);
+  if (r < min) return null;
+  if (!hero) {
+    for (const [x0, x1, z0, z1] of shut) if (x + r * 1.2 > x0 && x - r * 1.2 < x1 && z + r * 1.2 > z0 && z - r * 1.2 < z1) return null;
+    if (Math.hypot((x - isle.x) / (112 + r), (z - isle.z) / (102 + r)) < 1) return null;
+    for (const p of pillars) if (Math.hypot(p.x - x, p.z - z) < (p.r + r) * 0.8) return null;
+  }
+  const p = rockShape({ x, z, r, h, seed: 3 + rockR() * 90, sh: 0.6 + rockR() * 0.24, tp: 0.66 + rockR() * 0.26 });
+  pillars.push(p);
+  return p;
+}
+const hero = { hero: true };
+raise(70.8, 202, 15, 64, hero); raise(70.8, 276, 16, 56, hero);                       // carry the loop's bridge
+raise(-478, -44, 27, 118, hero);                                                       // the Giant
+raise(199, 57, 13, 72, hero); raise(242, 63, 13, 63, hero);                            // either side of the dive
+raise(194, 138, 11.5, 42, hero); raise(247, 139, 13, 55, hero);                        // feet of the sea arch
+raise(-246, 27, 12, 46, hero); raise(-246, -27, 13, 60, hero);                         // feet of the second arch
+raise(-156, 235, 10, 46, hero); raise(-206, 254, 10, 54, hero); raise(-160, 273, 11, 38, hero); raise(-208, 217, 11, 48, hero); // the needles
+for (const a of [[98, 23, 10, 44], [70, -21, 9, 33], [132, -25, 13, 60], [162, 28, 14, 68], [195, 91, 11, 50], [186, 187, 13, 60], [-540, -84, 16, 86], [-524, 24, 13, 64], [-470, -116, 15, 78]]) raise(...a);
+for (let k = 0; k < 120 && pillars.length < 48; k++) {                                  // near misses
+  const i = Math.floor(rockR() * track.N) * 3, { pos, tan } = track;
+  const m = Math.hypot(tan[i], tan[i + 2]) || 1, off = (12 + rockR() * 24) * (rockR() < 0.5 ? -1 : 1);
+  raise(pos[i] - tan[i + 2] / m * off, pos[i + 2] + tan[i] / m * off, 7 + rockR() * 11, 24 + rockR() * 56, { min: 6 });
+}
+for (let k = 0; k < 220 && pillars.length < 80; k++) raise(-620 + rockR() * 1050, -240 + rockR() * 690, 11 + rockR() * 21, 30 + rockR() * 54, { clear: 14, min: 9 });
+
+for (const p of pillars) {
+  const g = rockGeo(p, 30, Math.round(clamp(p.ys / 3.4, 7, 22)), 6);
+  overgrow(g, 0.19, 1.3, 3.6);
+  put(g, rockMat);
+}
+{
+  const bridge = rockBridge(70.8, 204, 274, 24, 23, 3.4, 4.0, 5.5);
+  overgrow(bridge, 0.10, 0.9, 1.9, 22);
+  put(bridge, rockMat);
+  const arch = rockRing({ x: 220, y: 2.5, z: 138, ax: 0, az: 1, major: 18.5, minor: 7.2, seed: 12, tall: 1.12, crown: 0.42 });
+  overgrow(arch, 0.16, 1.2, 3.0);
+  put(arch, rockMat);
+  const second = rockRing({ x: -246, y: 3, z: 0, ax: 1, az: 0, major: 19, minor: 7, seed: 31, tall: 1.2, crown: 0.5 });
+  overgrow(second, 0.16, 1.2, 3.0);
+  put(second, rockMat);
+}
+await breathe();
+
+/* Far towers fade into the haze in layers. They stay low where the sun or moon has to show through. */
+{
+  const sectors = Array.from({ length: 10 }, () => []), r = rng(88);
+  const lane = (x, z, fx, fz, az) => {
+    const d = Math.atan2(z - fz, x - fx) - az * DEG;
+    return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) < 7.5 * DEG;
+  };
+  for (let k = 0; k < 96; k++) {
+    const a = r() * TAU, d = 640 + r() * r() * 1500, x = -110 + Math.cos(a) * d, z = 110 + Math.sin(a) * d * 0.9;
+    let h = 46 + r() * r() * 190;
+    if (lane(x, z, 215, 20, 41) || lane(x, z, -39, 244, 174) || lane(x, z, 215, 20, 58)) h = 14 + h * 0.16;
+    const o = rockShape({ x, z, r: 24 + r() * 62, h, seed: 100 + r() * 90, sh: 0.55 + r() * 0.3, tp: 0.6 + r() * 0.3, fa: 1.6, rough: 0.5 });
+    sectors[Math.floor(a / TAU * 10) % 10].push(rockGeo(o, 20, 9, 4));
+  }
+  for (const s of sectors) if (s.length) put(joinRocks(s), rockMat, { shadow: false });
+}
+await breathe();
+
+/* ------------------------------------------------------------------ */
+/*  The island: a tunnel swept along the track, cut into a shell        */
+/* ------------------------------------------------------------------ */
+const GAIN = { worms: { value: 1 }, bulbs: { value: 1 }, motes: { value: 1 } };
+function dots(list, mat, { mirror = true, order = 3 } = {}) { // list of [x, y, z, r, g, b, size, phase]
+  const p = [], c = [], d = [];
+  for (const o of list) { p.push(o[0], o[1], o[2]); c.push(o[3], o[4], o[5]); d.push(o[6], o[7]); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+  g.setAttribute('aCol', new THREE.Float32BufferAttribute(c, 3));
+  g.setAttribute('aDot', new THREE.Float32BufferAttribute(d, 2));
+  const m = new THREE.Points(g, mat);
+  if (mirror) m.layers.enable(LAYER_MIRROR);
+  m.renderOrder = order;
+  scene.add(m);
+  return m;
+}
+
+const cave = (() => {
+  const { pos, tan, ds, S } = track, R = rng(311);
+  const angleOf = (x, z) => Math.atan2(z - isle.z, x - isle.x);
+  const depth = (x, y, z) => isle.rad(angleOf(x, z), clamp(y, -5, isle.ys)) - Math.hypot(x - isle.x, z - isle.z); // metres inside the shell
+  let i0 = Math.round(S.slalom / ds);
+  while (depth(pos[i0 * 3], 7, pos[i0 * 3 + 2]) < 0) i0++;
+  let i1 = i0;
+  while (depth(pos[i1 * 3], 7, pos[i1 * 3 + 2]) >= 0) i1++;
+  const mid = (S.twistA + S.twistB) / 2;
+
+  [i0, i1].forEach((i, k) => {
+    const c = i * 3, m = Math.hypot(tan[c], tan[c + 2]);
+    MOUTHS.uMouth.value[k].set(pos[c], 7, pos[c + 2], 8.4);
+    MOUTHS.uMouthDir.value[k].set(tan[c] / m, 0, tan[c + 2] / m);
+  });
+
+  const shell = rockGeo(isle, 120, 20, 10);
+  overgrow(shell, 0.13, 2.0, 5.0, 18);
+  put(shell, isleMat);
+
+  // One point on the tunnel wall: sample i along the track, angle q around it, pulled in by some metres.
+  const swell = s => Math.exp(-(((s - mid) / 27) ** 2));
+  const wall = (i, q, inset = 0) => {
+    const c = i * 3, m = Math.hypot(tan[c], tan[c + 2]), hx = -tan[c + 2] / m, hz = tan[c] / m, w = swell(i * ds);
+    const r0 = 10.6 + 9.2 * w, cy = 7 + 1.6 * w, cq = Math.cos(q), sq = Math.sin(q);
+    const x = pos[c] + hx * cq * r0, y = cy + sq * r0, z = pos[c + 2] + hz * cq * r0;
+    const n = clamp(fbm3(x * 0.085, y * 0.085, z * 0.085, 3) * 0.55 + noise3(x * 0.31, y * 0.31, z * 0.31) * 0.06, -0.19, 0.24);
+    const r = r0 * (1 + n) - inset;
+    return [pos[c] + hx * cq * r, cy + sq * r, pos[c + 2] + hz * cq * r];
+  };
+
+  const SEG = 36, STEP = 4, first = i0 - 32, rings = Math.floor((i1 + 32 - first) / STEP) + 1, grid = [];
+  for (let j = 0; j < rings; j++) for (let k = 0; k < SEG; k++) grid.push(wall(first + j * STEP, k / SEG * TAU));
+  // Follow each line of the tunnel outwards and stop it where it meets the shell.
+  const centre = Math.round((mid / ds - first) / STEP);
+  for (let k = 0; k < SEG; k++) for (const dir of [1, -1]) {
+    let stop = null;
+    for (let j = centre; j >= 0 && j < rings; j += dir) {
+      const v = grid[j * SEG + k];
+      if (stop) { v[0] = stop[0]; v[1] = stop[1]; v[2] = stop[2]; continue; }
+      if (depth(v[0], v[1], v[2]) > 0.3) continue;
+      const u = grid[(j - dir) * SEG + k];
+      let a = 0, b = 1;
+      for (let it = 0; it < 7; it++) { const t = (a + b) / 2; if (depth(lerp(u[0], v[0], t), lerp(u[1], v[1], t), lerp(u[2], v[2], t)) > 0.3) a = t; else b = t; }
+      stop = [lerp(u[0], v[0], a), lerp(u[1], v[1], a), lerp(u[2], v[2], a)];
+      v[0] = stop[0]; v[1] = stop[1]; v[2] = stop[2];
+    }
+  }
+  const P = [], I = [];
+  for (const v of grid) P.push(v[0], v[1], v[2]);
+  for (let j = 0; j < rings - 1; j++) for (let k = 0; k < SEG; k++) {
+    const a = j * SEG + k, b = j * SEG + (k + 1) % SEG;
+    I.push(a, b, b + SEG, a, b + SEG, a + SEG);                       // facing inwards
+  }
+  // Stalactites, wherever they leave the train room.
+  for (let n = 0; n < 130; n++) {
+    const i = Math.round((mid + (R() - 0.5) * 74) / ds), [x, y, z] = wall(i, lerp(34, 146, R()) * DEG, -0.4);
+    const len = 1.6 + R() * R() * 9, r0 = 0.35 + len * 0.13;
+    let room = 1e9;
+    for (let j = i - 24; j <= i + 24; j += 3) for (const f of [0.5, 1]) room = Math.min(room, Math.hypot(pos[j * 3] - x, pos[j * 3 + 1] - (y - len * f), pos[j * 3 + 2] - z));
+    if (room < 5) continue;
+    const base = P.length / 3;
+    for (let j = 0; j <= 3; j++) for (let k = 0; k < 7; k++) {
+      const q = k / 7 * TAU, r = r0 * (1 - j / 3) ** 0.8 * (0.8 + 0.4 * R()) + 0.02;
+      P.push(x + Math.cos(q) * r, y - len * j / 3, z + Math.sin(q) * r);
+    }
+    for (let j = 0; j < 3; j++) for (let k = 0; k < 7; k++) {
+      const a = base + j * 7 + k, b = base + j * 7 + (k + 1) % 7;
+      I.push(a, b, b + 7, a, b + 7, a + 7);
+    }
+  }
+  put(finishRock(P, I), caveMat, { shadow: false });
+
+  // Rough collars where the tunnel breaks the surface.
+  [[i0, 13.4, 4.8, 21], [i1, 12.6, 3.6, 57]].forEach(([i, major, minor, seed]) => {
+    const c = i * 3, m = Math.hypot(tan[c], tan[c + 2]), th = angleOf(pos[c], pos[c + 2]), way = i === i0 ? -1 : 1;
+    let ax = tan[c] / m + Math.cos(th) * way, az = tan[c + 2] / m + Math.sin(th) * way;
+    const l = Math.hypot(ax, az) || 1;
+    ax /= l; az /= l;
+    const g = rockRing({ x: pos[c], y: 7, z: pos[c + 2], ax, az, major, minor, seed, crown: 0.25 });
+    overgrow(g, 0.12, 0.9, 2.2, 20);
+    put(g, rockMat);
+  });
+
+  // Glowworms gather in drifts across the roof.
+  const worms = [];
+  for (let n = 0; n < 16000 && worms.length < 5200; n++) {
+    const s = R() < 0.66 ? mid + (R() + R() + R() - 1.5) * 44 : lerp(i0 * ds + 14, i1 * ds - 20, R());
+    const i = Math.round(s / ds), v = wall(i, lerp(6, 174, R()) * DEG, 0.25);
+    if (v[1] < 2 || depth(v[0], v[1], v[2]) < 4) continue;
+    if (noise3(v[0] * 0.24, v[1] * 0.24, v[2] * 0.24) < R() * 1.1 - 0.62) continue;
+    const b = 0.35 + 2.6 * R() ** 5, h = R();
+    worms.push([v[0], v[1], v[2], b * lerp(0.10, 0.34, h), b * lerp(0.62, 0.95, h), b * lerp(0.92, 0.80, h), 0.14 + 0.16 * R(), R()]);
+  }
+  dots(worms, dotMat({ TWINKLE: 1, CLEAR: 1, CORE: 1 }, 1.7, GAIN.worms));
+
+  // The falls: a curtain draped over the shell, thrown clear of the mouth lower down.
+  const lip = 6.2;
+  let iFall = i1;
+  while (depth(pos[iFall * 3], 7, pos[iFall * 3 + 2]) > -(lip + 0.9)) iFall++;
+  const mid2 = angleOf(pos[iFall * 3], pos[iFall * 3 + 2]), cols = 44, rows = 30, top = isle.ys - 1.5, fp = [], fu = [], fi = [], foot = [];
+  for (let a = 0; a <= cols; a++) {
+    const th = mid2 + (a / cols - 0.5) * 0.31;
+    let out = 0;
+    for (let b = 0; b <= rows; b++) {
+      const y = lerp(top, -0.6, b / rows);
+      out = Math.max(out, isle.rad(th, Math.max(y, 8)) + 0.9 + lip * smooth(60, 26, y));
+      fp.push(isle.x + Math.cos(th) * out, y, isle.z + Math.sin(th) * out);
+      fu.push(a / cols, 1 - b / rows);
+      if (b === rows && a > 5 && a < cols - 5) foot.push([isle.x + Math.cos(th) * (out + 1), isle.z + Math.sin(th) * (out + 1)]);
+      if (a < cols && b < rows) { const q = a * (rows + 1) + b; fi.push(q, q + 1, q + rows + 2, q, q + rows + 2, q + rows + 1); }
+    }
+  }
+  const fg = new THREE.BufferGeometry();
+  fg.setAttribute('position', new THREE.Float32BufferAttribute(fp, 3));
+  fg.setAttribute('uv', new THREE.Float32BufferAttribute(fu, 2));
+  fg.setIndex(fi);
+  put(fg, fallsMat, { shadow: false, order: 2 });
+
+  return { sIn: i0 * ds, sOut: i1 * ds, sFall: iFall * ds, foot, depth, x: pos[iFall * 3], z: pos[iFall * 3 + 2] };
+})();
+await breathe();
+
+/* Mist: soft sprites that rise and spread. aDot = size, phase. */
+const puffMat = shader(/* glsl */`
+attribute vec3 aCol;
+attribute vec2 aDot;
+varying vec3 vC;
+varying float vA;
+void main(){
+  float t = fract(uTime*aCol.x + aDot.y);
+  vec3 p = position;
+  p.y += t*aCol.y;
+  p.xz += (vec2(fract(aDot.y*17.31), fract(aDot.y*31.73)) - .5)*t*aCol.y*1.5;
+  vec4 mv = viewMatrix*vec4(p, 1.);
+  gl_Position = projectionMatrix*mv;
+  gl_PointSize = min(aDot.x*(.5 + t)*uPix*projectionMatrix[1][1]/max(-mv.z, .1), 300.);
+  vA = sin(t*3.14159)*aCol.z*smoothstep(3., 16., -mv.z)*clearAir(p);
+  vC = uAmbSky*1.05 + uSunCol*.20 + uHorizon*.30;
+}`, /* glsl */`
+varying vec3 vC;
+varying float vA;
+void main(){
+  float d = length(gl_PointCoord - .5)*2.;
+  gl_FragColor = vec4(vC, vA*pow(max(1. - d, 0.), 1.6));
+}`, VEIL);
+{
+  const r = rng(12), list = [];
+  for (let k = 0; k < 130; k++) { const f = cave.foot[Math.floor(r() * cave.foot.length)]; list.push([f[0] + (r() - 0.5) * 5, 0.2, f[1] + (r() - 0.5) * 5, 0.20 + r() * 0.12, 4 + r() * 6, 0.34, 5 + r() * 6, r()]); }
+  dots(list, puffMat, { mirror: false, order: 4 });
+}
+
+/* Trees. Random order, so a slower machine can simply draw fewer. */
+const leafGeo = (() => {
+  const g = new THREE.IcosahedronGeometry(1, 1), p = g.attributes.position, n = g.attributes.normal;
+  for (let k = 0; k < p.count; k++) {
+    const x = p.getX(k), y = p.getY(k), z = p.getZ(k), q = 1 + noise3(x * 2.1 + 5, y * 2.1 + 9, z * 2.1 + 3) * 0.34, m = Math.hypot(x, y * 1.15, z);
+    p.setXYZ(k, x * q, y * q, z * q);
+    n.setXYZ(k, x / m, y * 1.15 / m, z / m);
+  }
+  return g;
+})();
+const trees = [];
+for (const list of groves.values()) {
+  for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(groveR() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+  const im = new THREE.InstancedMesh(leafGeo, leafMat, list.length);
+  list.forEach(([x, y, z, s, a, k], i) => im.setMatrixAt(i, place(x, y, z, a, 0, 0, s, s * k, s)));
+  im.computeBoundingSphere();
+  im.layers.enable(LAYER_SHADOW);
+  im.userData.full = list.length;
+  scene.add(im);
+  trees.push(im);
+}
+
+/* A map of the bay seen from above: distance to rock at the waterline, and cave darkness. */
+{
+  const W = 512, H = 384, x0 = -640, z0 = -262, x1 = 420, z1 = 462, d = new Uint8Array(W * H * 4), steps = 48;
+  const prints = pillars.map(p => ({ x: p.x, z: p.z, far: p.r * 1.2 + 33, edge: Array.from({ length: steps }, (_, k) => p.rad(k / steps * TAU, 0.5)) }));
+  const disc = (x, z, r) => prints.push({ x, z, far: r + 33, edge: new Array(steps).fill(r) });
+  for (const q of [-1, 1]) { disc(220 + 18.5 * q, 138, 6.4); disc(-246, 19 * q, 6.4); }
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const x = lerp(x0, x1, (i + 0.5) / W), z = lerp(z0, z1, (j + 0.5) / H), o = (j * W + i) * 4;
+    let near = 32, dark = 0;
+    for (const p of prints) {
+      const dx = x - p.x, dz = z - p.z, q = dx * dx + dz * dz;
+      if (q > p.far * p.far) continue;
+      const a = track.mod(Math.atan2(dz, dx) / TAU, 1) * steps, k = Math.floor(a) % steps;
+      near = Math.min(near, Math.sqrt(q) - lerp(p.edge[k], p.edge[(k + 1) % steps], a - Math.floor(a)));
+    }
+    if (Math.abs(x - isle.x) < 150 && Math.abs(z - isle.z) < 140) {
+      const m = cave.depth(x, 0.5, z);
+      if (m > 0) { near = 32; dark = smooth(2, 15, m); } else near = Math.min(near, -m);
+    }
+    d[o] = clamp(near / 32, 0, 1) * 255; d[o + 1] = dark * 255; d[o + 3] = 255;
+  }
+  const t = new THREE.DataTexture(d, W, H, THREE.RGBAFormat, THREE.UnsignedByteType);
+  t.magFilter = t.minFilter = THREE.LinearFilter;
+  t.needsUpdate = true;
+  U.uShore.value = t;
+  U.uShoreBox.value.set(x0, z0, 1 / (x1 - x0), 1 / (z1 - z0));
+}
+await breathe();
+
+/* ------------------------------------------------------------------ */
+/*  Sky, sea, stars and the small lights                               */
+/* ------------------------------------------------------------------ */
+$('veilMsg').textContent = 'Lighting the harbour';
+await breathe();
+
+const screenTri = new THREE.BufferGeometry();
+screenTri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+screenTri.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2));
+{
+  const sky = new THREE.Mesh(screenTri, skyMat);
+  sky.frustumCulled = false; sky.renderOrder = 1; sky.layers.enable(LAYER_MIRROR);
+  scene.add(sky);
+}
+const sea = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000, 30, 30).rotateX(-Math.PI / 2), seaMat);
+sea.frustumCulled = false;
+scene.add(sea);
+
+GAIN.lanterns = { value: 1 };
+const stars = (() => {
+  const r = rng(61), list = [];
+  for (let k = 0; k < 1500; k++) {
+    const y = r() ** 0.8, a = r() * TAU, m = Math.sqrt(1 - y * y), b = 0.25 + 2.4 * r() ** 6, warm = r();
+    list.push([Math.cos(a) * m * 3000, y * 3000, Math.sin(a) * m * 3000, b * lerp(0.75, 1, warm), b * 0.88, b * lerp(1, 0.75, warm), 1.5 + 1.8 * b / 2.6, r()]);
+  }
+  const m = dots(list, dotMat({ STARS: 1 }, 1, U.uStars), { order: 2 });
+  m.frustumCulled = false;
+  return m;
+})();
+
+/* Bulbs run along the whole track except inside the cave, where the glowworms have it to themselves. */
+{
+  const list = [], { N, ds } = track, p = v3();
+  for (let i = 0; i < N; i += 9) {
+    const s = i * ds;
+    if (s > cave.sIn + 6 && s < cave.sOut - 6) continue;
+    for (const q of [-1, 1]) { onTrack(i, q * 0.82, -HEART - 0.06, p); list.push([p.x, p.y, p.z, 1.5, 0.80, 0.32, 0.40, s]); }
+  }
+  dots(list, dotMat({ CHASE: 1, CORE: 1 }, 1.6, GAIN.bulbs)).frustumCulled = false;
+}
+/* Motes hang in the air beside the track and make the speed visible. */
+{
+  const r = rng(909), list = [], { N, ds } = track, p = v3();
+  for (let k = 0; k < 8000; k++) {
+    const i = Math.floor(r() * N), s = i * ds, a = r() * TAU, d = 2.6 + 15 * r() ** 1.5;
+    onTrack(i, Math.cos(a) * d, Math.sin(a) * d, p);
+    if (p.y < 0.4) continue;
+    const dark = s > cave.sIn && s < cave.sOut;
+    if (dark && d > 8) continue;
+    const b = 0.35 + r() * 0.9;
+    list.push(dark ? [p.x, p.y, p.z, 0.10 * b, 0.55 * b, 0.70 * b, 0.05, r()] : [p.x, p.y, p.z, b, b * 0.92, b * 0.70, 0.05 + 0.05 * r(), r()]);
+  }
+  dots(list, dotMat({ DRIFT: 1 }, 1.4, GAIN.motes), { mirror: false }).frustumCulled = false;
+}
+
+/* ------------------------------------------------------------------ */
+/*  The harbour station                                                */
+/* ------------------------------------------------------------------ */
+const WOOD = ['#8f7358', '#836950', '#9b7f62', '#8a6d50'].map(tone), TIMBER = tone('#b98c5e'), TEAL = tone('#1f5257'), LAMP = tone('#ffc27a'), EMBER = tone('#ff7a3c');
+const lanternDots = [];
+function lantern(m, x, y, z, r = 0.24, col = LAMP, glow = 4.2) {
+  m.add(new THREE.SphereGeometry(r, 10, 8), place(x, y, z, 0, 0, 0, 1, 1.18, 1), col, 0.1, glow);
+  m.tube(v3(x, y + r * 1.1, z), v3(x, y + r * 1.5, z), r * 0.4, r * 0.4, 6, IRON, 0.3);
+  lanternDots.push([x, y, z, col.r * 1.5, col.g * 1.35, col.b * 1.2, r * 7, 0]);
+}
+/* a curved strip along x: used for the station roof and its ribs */
+function vault(m, x0, x1, half, base, rise, inner, col, gloss) {
+  const n = 16, ids = [];
+  for (let k = 0; k <= n; k++) {
+    const a = lerp(-1, 1, k / n) * Math.PI / 2, z = half * Math.sin(a), y = base + rise * Math.cos(a), q = inner ? -1 : 1;
+    let ny = Math.cos(a) * half, nz = Math.sin(a) * rise;
+    const l = Math.hypot(ny, nz) || 1;
+    ny = ny / l * q; nz = nz / l * q;
+    ids.push([m.vert(x0, y, z, 0, ny, nz, col, gloss, 0), m.vert(x1, y, z, 0, ny, nz, col, gloss, 0)]);
+  }
+  for (let k = 0; k < n; k++) {
+    const [a, b] = ids[k], [d, c] = ids[k + 1];
+    if (inner) m.quad(a, b, c, d); else m.quad(a, d, c, b);
+  }
+}
+{
+  const m = new Mesher(), r = rng(3), X0 = -70, X1 = -8;
+  for (let x = X0 + 0.6, k = 0; x < X1; x += 1.24, k++) for (const q of [-1, 1]) m.box(place(x, 7.8, q * 4.45, (r() - 0.5) * 0.01), 1.17, 0.3, 5.7, WOOD[Math.floor(r() * 4)], 0.08);
+  for (const q of [-1, 1]) {
+    m.box(place((X0 + X1) / 2, 7.98, q * 1.78), X1 - X0, 0.05, 0.2, tone('#f2c744'), 0.2);
+    m.tube(v3(X0, 9.0, q * 7.15), v3(X1, 9.0, q * 7.15), 0.05, 0.05, 6, PALE, 0.4);
+    m.tube(v3(X0, 8.5, q * 7.15), v3(X1, 8.5, q * 7.15), 0.03, 0.03, 5, PALE, 0.4);
+    for (let x = X0 + 1; x <= X1; x += 7.6) {
+      m.tube(v3(x, -4, q * 6.7), v3(x, 7.7, q * 6.7), 0.24, 0.22, 8, WOOD[1], 0.1);
+      m.tube(v3(x, -4, q * 2.5), v3(x, 7.7, q * 2.5), 0.20, 0.18, 8, WOOD[1], 0.1);
+      m.tube(v3(x, 7.9, q * 6.9), v3(x, 14.8, q * 6.9), 0.13, 0.11, 8, PALE, 0.45);
+      m.tube(v3(x, 12.4, q * 6.9), v3(x, 15.4, q * 5.2), 0.07, 0.07, 6, PALE, 0.45);
+      if (x + 3.8 > X1) continue;
+      lantern(m, x + 3.8, 12.3, q * 4.4);
+      m.tube(v3(x + 3.8, 12.6, q * 4.4), v3(x + 3.8, 15.7, q * 4.4), 0.012, 0.012, 4, IRON, 0.1);
+    }
+    for (let x = X0 + 5; x < X1 - 4; x += 2.7) m.box(place(x, 8.55, q * 2.25), 0.07, 1.05, 0.9, RED, 0.4);
+  }
+  vault(m, X0 - 1, X1 + 1, 8.8, 12.9, 3.5, false, TEAL, 0.35);
+  vault(m, X0 - 1, X1 + 1, 8.7, 12.8, 3.45, true, TIMBER, 0.12);
+  for (let x = X0 - 0.8; x <= X1 + 0.9; x += 3.8) {
+    let last = null;
+    for (let k = 0; k <= 16; k++) {
+      const a = lerp(-1, 1, k / 16) * Math.PI / 2, p = v3(x, 12.75 + 3.3 * Math.cos(a), 8.55 * Math.sin(a));
+      if (last) m.tube(last, p, 0.10, 0.10, 6, RED, 0.5);
+      last = p;
+    }
+  }
+  // gantry for the name board
+  for (const q of [-1, 1]) m.tube(v3(-3.6, -4, q * 6), v3(-3.6, 15.4, q * 6), 0.26, 0.2, 10, PALE, 0.4, 0, true);
+  m.tube(v3(-3.6, 14.9, -6.6), v3(-3.6, 14.9, 6.6), 0.16, 0.16, 8, PALE, 0.4);
+  m.box(place(-3.45, 13.35, 0), 0.16, 2.5, 11.2, TEAL, 0.3);
+  put(m.build(), paintMat);
+
+  const c = document.createElement('canvas');
+  c.width = 1408; c.height = 304;
+  const g = c.getContext('2d');
+  g.fillStyle = '#143e43'; g.fillRect(0, 0, c.width, c.height);
+  g.strokeStyle = '#e8cf9f'; g.lineWidth = 7; g.strokeRect(20, 20, c.width - 40, c.height - 40);
+  g.fillStyle = '#ffefcf'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  let size = 214;
+  do { g.font = `700 ${size}px "DIN Alternate","Bahnschrift","Roboto Condensed","Arial Narrow",Arial,sans-serif`; size -= 6; } while (g.measureText('CORMORANT').width > 1210 && size > 60);
+  g.fillText('CORMORANT', c.width / 2, c.height / 2 + 8);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const board = new THREE.Mesh(new THREE.PlaneGeometry(11, 2.38), shader(/* glsl */`
+varying vec3 vW, vN;
+varying vec2 vU;
+void main(){ vec4 w = modelMatrix*vec4(position, 1.); vW = w.xyz; vN = mat3(modelMatrix)*normal; vU = uv; gl_Position = projectionMatrix*viewMatrix*w; }`, /* glsl */`
+varying vec3 vW, vN;
+varying vec2 vU;
+uniform sampler2D uTex;
+void main(){
+  vec3 t = texture2D(uTex, vU).rgb;
+  vec3 c = lit(t, normalize(vN), vW, 1., sunlit(vW, normalize(vN)), 0.);
+  c += t*smoothstep(.25, .75, t.r)*(.55 + 2.4*uLamps);
+  gl_FragColor = vec4(fogged(c, vW), 1.);
+}`, { uniforms: { uTex: { value: t } } }));
+  board.position.set(-3.55, 13.35, 0);
+  board.rotation.y = -Math.PI / 2;
+  scene.add(board);
+}
+
+/* ------------------------------------------------------------------ */
+/*  The village under the big hill, its boats, and the lighthouse      */
+/* ------------------------------------------------------------------ */
+const WALLS = ['#d9d2c0', '#6f9a94', '#c77f4a', '#e3c98f', '#8c5a45', '#b9c4bd'].map(tone), ROOFS = ['#5b4a40', '#7a3e2c', '#3f4f52'].map(tone);
+function house(m, x, z, ry, w, d, h, r) {
+  const at = (px, py, pz, a = 0, b = 0, c = 0) => new THREE.Matrix4().multiplyMatrices(place(x, 0, z, ry), place(px, py, pz, a, b, c));
+  const pt = (px, py, pz) => v3(px, py, pz).applyMatrix4(at(0, 0, 0));
+  const wall = WALLS[Math.floor(r() * WALLS.length)], roof = ROOFS[Math.floor(r() * ROOFS.length)], y = 2.5, rise = 1.3 + r() * 0.9, o = 0.55;
+  for (const a of [-0.42, 0, 0.42]) for (const b of [-0.4, 0.4]) m.tube(pt(w * a, -3, d * b), pt(w * a, y, d * b), 0.13, 0.13, 6, WOOD[1], 0.05);
+  m.box(at(0, y, 0), w + 1.6, 0.18, d + 1.6, WOOD[2], 0.05);
+  const lift = rise * o / (d / 2 + o);                               // walls run up to the underside of the eaves
+  m.box(at(0, y + (h + lift) / 2, 0), w, h + lift, d, wall, 0.05);
+  const top = y + h, slope = Math.hypot(d / 2 + o, rise), tilt = Math.atan2(rise, d / 2 + o);
+  for (const q of [-1, 1]) m.box(at(0, top + rise / 2 - 0.02, q * (d / 2 + o) / 2, 0, q * tilt, 0), w + 1.1, 0.14, slope + 0.12, roof, 0.1);
+  for (const q of [-1, 1]) {
+    const a = pt(q * w / 2, top + lift, -d / 2), b = pt(q * w / 2, top + lift, d / 2), c = pt(q * w / 2, top + rise, 0), n = v3(q, 0, 0).applyAxisAngle(v3(0, 1, 0), ry);
+    const i = [a, b, c].map(p => m.vert(p.x, p.y, p.z, n.x, 0, n.z, wall, 0.05, 0));
+    if (q > 0) m.i.push(i[0], i[2], i[1]); else m.i.push(i[0], i[1], i[2]);
+  }
+  for (const q of [-1, 1]) for (const a of [-0.28, 0.28]) if (r() < 0.8) m.box(at(w * a, y + h * 0.55, q * (d / 2 + 0.02)), 0.95, 0.95, 0.06, LAMP, 0.3, 2.6 + r() * 1.6);
+  for (const q of [-1, 1]) if (r() < 0.6) m.box(at(q * (w / 2 + 0.02), y + h * 0.55, 0), 0.06, 0.95, 0.9, LAMP, 0.3, 2.6 + r() * 1.6);
+}
+const hullGeo = new THREE.SphereGeometry(1, 16, 7, 0, TAU, Math.PI / 2, Math.PI / 2), deckGeo = new THREE.CylinderGeometry(1, 1, 0.06, 16);
+function boat(m, x, z, ry, k, r, lamp) {
+  const at = (px, py, pz, sx = 1, sy = 1, sz = 1) => new THREE.Matrix4().multiplyMatrices(place(x, 0, z, ry), place(px * k, py * k, pz * k, 0, 0, 0, sx * k, sy * k, sz * k));
+  const pt = (px, py, pz) => v3(px * k, py * k, pz * k).applyMatrix4(place(x, 0, z, ry)), hull = [RED, TEAL, WALLS[3], WALLS[0]][Math.floor(r() * 4)];
+  m.add(hullGeo, at(0, 0.62, 0, 3.3, 0.95, 0.98), hull, 0.3);
+  m.add(deckGeo, at(0, 0.58, 0, 3.15, 1, 0.9), WOOD[2], 0.08);
+  m.tube(pt(0.4, 0.5, 0), pt(0.4, 3.9, 0), 0.05 * k, 0.03 * k, 6, WOOD[1], 0.1);
+  m.box(at(-1.0, 1.15, 0), 1.7, 1.0, 1.1, WALLS[0], 0.1);
+  m.box(at(-1.0, 1.72, 0), 2.0, 0.1, 1.4, ROOFS[0], 0.1);
+  if (lamp) { const p = pt(0.4, 4.0, 0); lantern(m, p.x, p.y, p.z, 0.2 * k, LAMP, 5); }
+}
+{
+  const m = new Mesher(), r = rng(271);
+  for (const [z, x0, x1, step, gapx] of [[269, -90, 14, 13.5, 0], [286, -84, 20, 15.5, 1], [218, -92, 12, 14, 0], [203, -80, 6, 16.5, 1]]) {
+    for (let x = x0; x <= x1; x += step) {
+      if (gapx && r() < 0.25) continue;
+      house(m, x + (r() - 0.5) * 3, z + (r() - 0.5) * 3, (r() - 0.5) * 0.3, 5 + r() * 2.6, 4.4 + r() * 1.6, 2.5 + r() * (r() < 0.3 ? 3 : 0.8), r);
+    }
+  }
+  for (const z of [262, 225.5]) {
+    for (let x = -98; x < 24; x += 1.5) m.box(place(x, 2.2, z, (r() - 0.5) * 0.03), 1.4, 0.12, 2.3, WOOD[Math.floor(r() * 4)], 0.05);
+    for (let x = -97; x < 24; x += 6) for (const q of [-1, 1]) m.tube(v3(x, -3, z + q), v3(x, 3.2, z + q), 0.09, 0.08, 6, WOOD[1], 0.05);
+  }
+  for (let z = 226.5; z < 262; z += 1.5) m.box(place(-39, 2.2, z), 2.2, 0.12, 1.4, WOOD[Math.floor(r() * 4)], 0.05);
+  // lantern lines strung across the water, under the hill
+  for (let x = -74; x <= 0; x += 9.25) {
+    const y0 = 8.6 + r() * 1.2, y1 = 8.6 + r() * 1.2, z0 = 226.6, z1 = 261, sag = 2.6 + r();
+    m.tube(v3(x, -3, z0), v3(x, y0, z0), 0.10, 0.07, 6, WOOD[1], 0.05);
+    m.tube(v3(x, -3, z1), v3(x, y1, z1), 0.10, 0.07, 6, WOOD[1], 0.05);
+    let last = v3(x, y0, z0);
+    for (let k = 1; k <= 14; k++) {
+      const t = k / 14, p = v3(x, lerp(y0, y1, t) - sag * 4 * t * (1 - t), lerp(z0, z1, t));
+      m.tube(last, p, 0.02, 0.02, 3, IRON, 0.05);
+      if (k < 14) lantern(m, p.x, p.y - 0.36, p.z, 0.2, k % 3 ? LAMP : EMBER, 4.6);
+      last = p;
+    }
+  }
+  for (let k = 0; k < 14; k++) boat(m, -96 + r() * 118, [256.5, 231.5, 277.5, 211][k % 4] + (r() - 0.5) * 3, (r() - 0.5) * 0.9, 0.85 + r() * 0.3, r, r() < 0.7);
+  put(m.build(), paintMat);
+
+  // The fleet: out in the bay, lamps lit for the night's fishing.
+  const f = new Mesher();
+  for (let k = 0, n = 0; k < 400 && n < 26; k++) {
+    const x = -340 + r() * 540, z = 24 + r() * 168;
+    if (track.gap(x, z, 12) < 15 || pillars.some(p => Math.hypot(p.x - x, p.z - z) < p.r * 1.2 + 7) || cave.depth(x, 1, z) > -14) continue;
+    boat(f, x, z, r() * TAU, 1 + r() * 0.5, r, true);
+    n++;
+  }
+  put(f.build(), paintMat);
+}
+const beam = (() => {
+  const x = -410, z = -300, o = rockShape({ x, z, r: 18, h: 36, sh: 0.72, seed: 44, tp: 0.8 }), m = new Mesher();
+  put(rockGeo(o, 28, 9, 5), rockMat, { shadow: false });
+  m.tube(v3(x, 30, z), v3(x, 58, z), 3.5, 2.3, 18, PALE, 0.25);
+  m.tube(v3(x, 41, z), v3(x, 47, z), 2.95, 2.72, 18, RED, 0.25);
+  m.tube(v3(x, 58, z), v3(x, 58.6, z), 3.3, 3.3, 18, IRON, 0.3, 0, true);
+  m.tube(v3(x, 58.6, z), v3(x, 61.4, z), 1.5, 1.5, 12, LAMP, 0.3, 7);
+  m.tube(v3(x, 61.4, z), v3(x, 63.6, z), 2.2, 0.1, 12, RED, 0.3);
+  put(m.build(), paintMat, { shadow: false });
+  lanternDots.push([x, 60, z, 3.2, 2.6, 1.7, 9, 0]);
+  const g = new THREE.CylinderGeometry(0.8, 15, 300, 20, 1, true).translate(0, -150, 0).rotateX(Math.PI / 2 - 0.03);
+  const h = g.clone().rotateY(Math.PI), two = new THREE.Group();
+  const mat = shader(/* glsl */`
+varying vec3 vW, vN;
+varying float vL;
+void main(){ vec4 w = modelMatrix*vec4(position, 1.); vW = w.xyz; vN = mat3(modelMatrix)*normal; vL = length(position)/300.; gl_Position = projectionMatrix*viewMatrix*w; }`, /* glsl */`
+varying vec3 vW, vN;
+varying float vL;
+void main(){
+  float e = pow(abs(dot(normalize(vN), normalize(cameraPosition - vW))), 2.);
+  gl_FragColor = vec4(vec3(1., .86, .62)*e*pow(max(1. - vL, 0.), 1.7)*.11*max(uLamps - .7, 0.), 0.);
+}`, { ...ADD, side: THREE.DoubleSide });
+  for (const q of [g, h]) { const b = new THREE.Mesh(q, mat); b.renderOrder = 3; two.add(b); }
+  two.position.set(x, 60, z);
+  scene.add(two);
+  return two;
+})();
+dots(lanternDots, dotMat({}, 1.6, GAIN.lanterns)).frustumCulled = false;
+await breathe();
+
+/* ------------------------------------------------------------------ */
+/*  The trains                                                         */
+/*  Local axes: x right, y up, z backwards, origin at the rider's      */
+/*  chest. You sit in front; another train runs a little way ahead.    */
+/* ------------------------------------------------------------------ */
+const PLUME = tone('#12292d'), BRASS = tone('#e0a548'), CREAM = tone('#f3e7cb'), HIDE = tone('#2b2523'), FOAM = tone('#1a1d1e'), SKIN = ['#c98f6b', '#8a5a3c', '#e2b492', '#5f3d2a'].map(tone), SHIRT = ['#e3b23c', '#d9d4c7', '#3f7f86', '#b6472f', '#5a6f9c', '#7f9a55'].map(tone);
+
+/* Body lofted through rounded sections, front to back: [z, half width, top, bottom] */
+function loft(m, sections, colOf, gloss) {
+  const n = 28, pos = [], idx = [], e = 2 / 2.7;
+  for (const [z, w, top, bot] of sections) for (let k = 0; k < n; k++) {
+    const q = k / n * TAU, c = Math.cos(q), s = Math.sin(q);
+    pos.push(Math.sign(c) * Math.abs(c) ** e * w, (top + bot) / 2 + Math.sign(s) * Math.abs(s) ** e * (top - bot) / 2, z);
+  }
+  for (let j = 0; j < sections.length - 1; j++) for (let k = 0; k < n; k++) {
+    const a = j * n + k, b = j * n + (k + 1) % n;
+    idx.push(a, b, b + n, a, b + n, a + n);
+  }
+  // Smooth normals, but every lengthwise strip has its own vertices so that the paint keeps a hard edge.
+  const nor = finishRock(pos, idx).attributes.normal;
+  const copy = (i, col) => m.vert(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2], nor.getX(i), nor.getY(i), nor.getZ(i), col, gloss, 0);
+  for (let k = 0; k < n; k++) {
+    let a = -1, b = -1;
+    for (let j = 0; j < sections.length; j++) {
+      const c = copy(j * n + k, colOf(k)), d = copy(j * n + (k + 1) % n, colOf(k));
+      if (j) m.quad(a, b, d, c);
+      a = c; b = d;
+    }
+  }
+  for (const [j, dir] of [[0, -1], [sections.length - 1, 1]]) {      // close both ends
+    const [z, , top, bot] = sections[j], hub = m.vert(0, (top + bot) / 2, z, 0, 0, dir, colOf(0), gloss, 0), rim = m.count;
+    for (let k = 0; k < n; k++) { const a = (j * n + k) * 3; m.vert(pos[a], pos[a + 1], pos[a + 2], 0, 0, dir, colOf(0), gloss, 0); }
+    for (let k = 0; k < n; k++) { const a = rim + k, b = rim + (k + 1) % n; if (dir > 0) m.i.push(hub, a, b); else m.i.push(hub, b, a); }
+  }
+}
+const livery = k => k >= 17 && k <= 24 ? RED : k === 16 || k === 25 ? CREAM : k === 6 || k === 7 ? RED : PLUME;
+
+/* The mascot on the nose: a cormorant drying its wings, in brass. */
+function mascot(m) {
+  const K = 0.92, y0 = -0.69, z0 = -2.02;
+  const at = (x, y, z) => v3(x * K, y0 + y * K, z0 + z * K), ball = new THREE.SphereGeometry(1, 14, 10);
+  m.tube(at(0, -0.06, 0.02), at(0, 0.10, 0), 0.040 * K, 0.018 * K, 10, BRASS, 0.95);
+  m.add(ball, place(0, y0 + 0.185 * K, z0, 0, 0.18, 0, 0.051 * K, 0.092 * K, 0.046 * K), BRASS, 0.95);
+  m.tube(at(0, 0.25, 0), at(0.012, 0.325, -0.022), 0.027 * K, 0.017 * K, 9, BRASS, 0.95);
+  m.tube(at(0.012, 0.325, -0.022), at(0, 0.385, -0.006), 0.017 * K, 0.015 * K, 9, BRASS, 0.95);
+  m.add(ball, place(-0.006 * K, y0 + 0.402 * K, z0 - 0.008, 0, 0, 0.25, 0.029 * K, 0.022 * K, 0.023 * K), BRASS, 0.95);
+  m.tube(at(-0.02, 0.403, -0.008), at(-0.105, 0.428, -0.012), 0.011 * K, 0.003 * K, 7, BRASS, 0.95);
+  // wings: a leading edge and five hanging feathers each
+  const top = [[0.035, 0.245], [0.10, 0.285], [0.17, 0.292], [0.235, 0.262], [0.285, 0.215]], low = [[0.04, 0.115], [0.095, 0.075], [0.155, 0.068], [0.215, 0.085], [0.265, 0.125]];
+  for (const q of [-1, 1]) {
+    const back = x => 0.02 + x * x * 0.9;
+    for (let i = 0; i < 5; i++) {
+      const a = at(q * top[i][0], top[i][1], back(top[i][0])), b = at(q * low[i][0], low[i][1], back(low[i][0]) + 0.03);
+      m.tube(a, b, 0.021 * K, 0.014 * K, 6, BRASS, 0.95, 0, true);
+      if (i < 4) {
+        const c = at(q * top[i + 1][0], top[i + 1][1], back(top[i + 1][0])), d = at(q * low[i + 1][0], low[i + 1][1] + 0.03, back(low[i + 1][0]) + 0.03);
+        m.tube(a, c, 0.018 * K, 0.016 * K, 7, BRASS, 0.95);
+        const ids = [a, c, d, b].map(p => m.vert(p.x, p.y, p.z, 0, 0.12, 1, BRASS, 0.9, 0));
+        if (q > 0) m.quad(ids[0], ids[3], ids[2], ids[1]); else m.quad(ids[0], ids[1], ids[2], ids[3]);
+      }
+    }
+  }
+}
+
+const seat = new THREE.Group();
+seat.matrixAutoUpdate = false;
+{
+  const m = new Mesher();
+  loft(m, [[-2.36, 0.10, -0.86, -1.00], [-2.30, 0.30, -0.79, -1.07], [-2.12, 0.50, -0.72, -1.13], [-1.80, 0.68, -0.655, -1.18], [-1.40, 0.79, -0.60, -1.2], [-1.00, 0.86, -0.53, -1.2], [-0.72, 0.90, -0.45, -1.2]], livery, 0.85);
+  const at = (x, y, z, rx = 0) => place(x, y, z, 0, rx);
+  m.box(at(0, -0.82, -0.70), 1.66, 0.70, 0.05, FOAM, 0.1);
+  m.tube(v3(-0.80, -0.455, -0.71), v3(0.80, -0.455, -0.71), 0.045, 0.045, 10, CREAM, 0.5);
+  m.box(at(0, -1.14, 0.25), 1.7, 0.06, 1.9, FOAM, 0.05);
+  for (const q of [-1, 1]) {
+    m.box(at(q * 0.90, -0.80, 0.25), 0.07, 0.76, 1.92, PLUME, 0.8);
+    m.tube(v3(q * 0.90, -0.42, -0.70), v3(q * 0.90, -0.42, 1.20), 0.045, 0.045, 8, CREAM, 0.5);
+    m.tube(v3(q * 0.62, -0.95, 0.30), v3(q * 0.40, -0.40, -0.26), 0.032, 0.032, 8, STEEL, 0.9);
+    m.tube(v3(q * 0.40, -0.40, -0.26), v3(q * 0.16, -0.36, -0.32), 0.036, 0.036, 8, FOAM, 0.3);
+    m.box(at(q * 0.44, -0.55, 0.62, -0.12), 0.74, 1.2, 0.16, HIDE, 0.2);
+    m.box(at(q * 0.44, -0.92, 0.28), 0.74, 0.2, 0.62, HIDE, 0.2);
+  }
+  m.tube(v3(-0.18, -0.36, -0.32), v3(0.18, -0.36, -0.32), 0.036, 0.036, 8, FOAM, 0.3);
+  mascot(m);
+  const body = new THREE.Mesh(m.build(), seatMat);
+  body.frustumCulled = false;
+  body.layers.enable(LAYER_SHADOW);
+  seat.add(body);
+  scene.add(seat);
+}
+
+const COACH = 2.95, FOLLOW = 5, AHEAD = 7;
+const coaches = (() => {
+  const m = new Mesher(), r = rng(17), ball = new THREE.SphereGeometry(1, 10, 8);
+  loft(m, [[-1.28, 0.50, -0.64, -1.10], [-1.12, 0.78, -0.52, -1.17], [-0.60, 0.90, -0.44, -1.2], [0.60, 0.90, -0.44, -1.2], [1.10, 0.84, -0.48, -1.17], [1.26, 0.55, -0.62, -1.10]], livery, 0.8);
+  for (const z of [-0.45, 0.55]) for (const x of [-0.42, 0.42]) {
+    const shirt = SHIRT[Math.floor(r() * SHIRT.length)], skin = SKIN[Math.floor(r() * SKIN.length)];
+    m.box(place(x, -0.18, z + 0.30, 0, -0.1), 0.62, 0.86, 0.13, HIDE, 0.2);
+    m.tube(v3(x, -0.48, z), v3(x, 0.02, z + 0.02), 0.19, 0.16, 8, shirt, 0.05, 0, true);
+    m.add(ball, place(x, 0.19, z, 0, 0, 0, 0.12, 0.145, 0.13), skin, 0.1);
+    m.add(ball, place(x, 0.245, z + 0.03, 0, 0, 0, 0.13, 0.115, 0.135), HIDE, 0.1);
+    for (const q of [-1, 1]) {
+      const lift = 0.30 + r() * 0.2;
+      m.tube(v3(x + q * 0.17, -0.02, z), v3(x + q * 0.24, lift * 0.5, z - 0.10), 0.055, 0.045, 6, shirt, 0.05);
+      m.tube(v3(x + q * 0.24, lift * 0.5, z - 0.10), v3(x + q * (0.18 + r() * 0.12), lift + 0.14, z - 0.12), 0.042, 0.034, 6, skin, 0.05, 0, true);
+    }
+  }
+  const im = new THREE.InstancedMesh(m.build(), paintMat, FOLLOW + AHEAD);
+  im.frustumCulled = false;
+  im.layers.enable(LAYER_SHADOW); im.layers.enable(LAYER_MIRROR);
+  scene.add(im);
+  return im;
+})();
+/* The train ahead is timed to cross over the track just as you come in underneath it. */
+const lead = (() => {
+  const { pos, ds, S } = track;
+  let under = Math.round(cave.sFall / ds), over = Math.round(S.skips / ds);
+  while (pos[under * 3 + 2] > 0) under++;
+  while (pos[over * 3] < pos[under * 3]) over++;
+  return track.tAt(over * ds) - track.tAt(under * ds) + 1.55;
+})();
+
+const basis = new THREE.Matrix4(), backwards = v3(), poseC = newPose();
+function carMatrix(p, out) { return out.makeBasis(p.r, p.u, backwards.copy(p.t).negate()).setPosition(p.p); }
+function runTrains(s, t) {
+  for (let k = 0; k < FOLLOW; k++) coaches.setMatrixAt(k, carMatrix(track.pose(s - COACH * (k + 1), poseC), basis));
+  const front = track.sAt(t + lead);
+  for (let k = 0; k < AHEAD; k++) coaches.setMatrixAt(FOLLOW + k, carMatrix(track.pose(front - COACH * k, poseC), basis));
+  coaches.instanceMatrix.needsUpdate = true;
+}
+
+/* Where the track runs low, the train throws up walls of spray just ahead of itself. */
+const SPRAY = { uTrain: { value: 0 }, uTrainV: { value: 10 } };
+{
+  const r = rng(733), pos = [], vel = [], dot = [], { S, ds, tan } = track, p = v3();
+  for (const [a, b, n, k] of [[S.skim - 2, S.rise - 8, 1500, 1], [S.hill - 8, S.hill + 16, 260, 0.8], [cave.sFall + 14, cave.sFall + 78, 700, 0.85]]) for (let j = 0; j < n; j++) {
+    const s = lerp(a, b, r()), i = Math.round(s / ds), q = r() < 0.5 ? -1 : 1, c = i * 3, m = Math.hypot(tan[c], tan[c + 2]), hx = -tan[c + 2] / m, hz = tan[c] / m, w = q * (2.3 + r() * 1.5), o = q * (0.4 + 3.4 * r() * r());
+    onTrack(i, 0, 0, p);
+    pos.push(p.x + hx * w, 0.05, p.z + hz * w);
+    vel.push(hx * o + tan[c] * (2 + 6 * r()), (4.4 + 7.4 * r() ** 1.4) * k, hz * o + tan[c + 2] * (2 + 6 * r()));
+    dot.push(0.12 + 0.42 * r() * r(), s + (r() - 0.5) * 7);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('aVel', new THREE.Float32BufferAttribute(vel, 3));
+  g.setAttribute('aDot', new THREE.Float32BufferAttribute(dot, 2));
+  const m = new THREE.Points(g, shader(/* glsl */`
+attribute vec3 aVel;
+attribute vec2 aDot;
+uniform float uTrain, uTrainV;
+varying vec4 vC;
+void main(){
+  float t = (uTrain - aDot.y + 25.)/max(uTrainV, 8.), alive = step(0., t)*step(t, 1.6);
+  vec3 p = position + aVel*t - vec3(0., 4.9*t*t, 0.);
+  alive *= step(0., p.y);
+  vec4 mv = viewMatrix*vec4(p, 1.);
+  gl_Position = alive > .5 ? projectionMatrix*mv : vec4(2., 2., 2., 1.);
+  gl_PointSize = clamp(aDot.x*(.7 + 2.2*t)*uPix*projectionMatrix[1][1]/max(-mv.z, .1), 1.2, 70.);
+  vC = vec4(uAmbSky*1.15 + uSunCol*.24 + uHorizon*.25, .62*alive*(1. - t/1.7)*smoothstep(.6, 2.2, -mv.z)*clearAir(p));
+}`, /* glsl */`
+varying vec4 vC;
+void main(){
+  float d = length(gl_PointCoord - .5)*2.;
+  gl_FragColor = vec4(vC.rgb, vC.a*smoothstep(1., .15, d));
+}`, { ...VEIL, uniforms: SPRAY }));
+  m.frustumCulled = false; m.renderOrder = 5;
+  scene.add(m);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Egrets                                                             */
+/* ------------------------------------------------------------------ */
+const flocks = [
+  { x: 150, y: 80, z: 66, R: 56, w: 0.23, n: 15 }, { x: -330, y: 27, z: -78, R: 62, w: -0.2, n: 13 },
+  { x: -478, y: 109, z: -44, R: 50, w: 0.26, n: 11 }, { x: -60, y: 44, z: 130, R: 90, w: 0.15, n: 15 }
+];
+const birds = (() => {
+  const half = [0.05, 0, -0.18, 0.62, 0, -0.12, 0.05, 0, 0.16, 0.62, 0, -0.12, 0.55, 0, 0.13, 0.05, 0, 0.16, 0.62, 0, -0.12, 1.28, 0, 0.10, 0.55, 0, 0.13];
+  const p = [0, 0.03, -0.62, -0.07, 0, 0, 0.07, 0, 0, 0, 0.02, 0.45, 0.07, 0, 0, -0.07, 0, 0, ...half, ...half.map((v, i) => i % 3 ? v : -v)];
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+  const im = new THREE.InstancedMesh(g, shader(/* glsl */`
+varying vec3 vW;
+varying float vF;
+void main(){
+  vec3 p = position;
+  float a = abs(p.x), f = sin(uTime*7.5 + float(gl_InstanceID)*1.7);
+  p.y += (a*.55 + max(a - .6, 0.)*.6)*f*.6;
+  vF = f;
+  vec4 w = instanceMatrix*vec4(p, 1.);
+  vW = w.xyz;
+  gl_Position = projectionMatrix*viewMatrix*w;
+}`, /* glsl */`
+varying vec3 vW;
+varying float vF;
+void main(){
+  if(uClip > .5 && vW.y < 0.) discard;
+  vec3 c = vec3(.80, .79, .75)*(uAmbSky*1.1 + uSunCol*(.34 + .10*vF));
+  gl_FragColor = vec4(fogged(c, vW), 1.);
+}`, { side: THREE.DoubleSide }), flocks.reduce((s, f) => s + f.n, 0));
+  im.frustumCulled = false;
+  im.layers.enable(LAYER_MIRROR);
+  scene.add(im);
+  return im;
+})();
+const perch = new THREE.Object3D();
+function flyBirds(t) {
+  let i = 0;
+  for (const f of flocks) for (let k = 0; k < f.n; k++) {
+    const row = Math.ceil(k / 2), side = k % 2 ? 1 : -1, d = Math.sign(f.w), a = t * f.w - d * row * 1.9 / f.R, r = f.R + side * row * 1.7;
+    perch.position.set(f.x + Math.cos(a) * r, f.y + Math.sin(t * 0.7 + k * 1.3) * 0.7 + Math.sin(a * 2) * 4, f.z + Math.sin(a) * r);
+    perch.rotation.set(0, d > 0 ? Math.PI - a : -a, d * -0.16);
+    perch.scale.setScalar(1.35);
+    perch.updateMatrix();
+    birds.setMatrixAt(i++, perch.matrix);
+  }
+  birds.instanceMatrix.needsUpdate = true;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Film: sun shadows, sea mirror, bloom, light shafts, lens, grade    */
+/* ------------------------------------------------------------------ */
+const TIERS = [
+  { scale: 0.7, msaa: 0, shadow: 0, mirror: 0.25, leaves: 0.45 },
+  { scale: 0.85, msaa: 2, shadow: 0, mirror: 0.33, leaves: 0.7 },
+  { scale: 1, msaa: 4, shadow: 1024, mirror: 0.4, leaves: 0.85 },
+  { scale: 1, msaa: 4, shadow: 2048, mirror: 0.5, leaves: 1 }
+];
+let tier = 3, squeeze = 1;
+{
+  const gl = renderer.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info');
+  const name = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+  if (/swiftshader|llvmpipe|software|basic render/i.test(name)) tier = 0;
+  else if (matchMedia('(pointer: coarse)').matches) tier = 2;
+}
+
+const quadScene = new THREE.Scene(), quadCam = new THREE.Camera(), quad = new THREE.Mesh(screenTri);
+quad.frustumCulled = false;
+quadScene.add(quad);
+const pass = (fragment, uniforms, extra = {}) => new THREE.ShaderMaterial({
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+  fragmentShader: 'precision highp sampler2D;\nvarying vec2 vUv;\n' + RAMP + fragment,
+  uniforms, depthTest: false, depthWrite: false, ...extra
+});
+function run(mat, target) {
+  quad.material = mat;
+  renderer.setRenderTarget(target);
+  renderer.render(quadScene, quadCam);
+}
+
+const downMat = pass(/* glsl */`
+uniform sampler2D tSrc;
+uniform vec2 uTexel;
+uniform float uFirst;
+vec4 grab(vec2 o){
+  vec3 c = texture2D(tSrc, vUv + o*uTexel).rgb;
+  if(any(isnan(c)) || any(isinf(c))) c = vec3(0.);
+  float w = uFirst > .5 ? 1./(1. + max(c.r, max(c.g, c.b))) : 1.;    // keeps single glints from flickering
+  return vec4(c*w, w);
+}
+void main(){
+  vec4 s = grab(vec2(-1., -1.)) + grab(vec2(1., -1.)) + grab(vec2(-1., 1.)) + grab(vec2(1., 1.)) + grab(vec2(0.));
+  vec3 c = s.rgb/s.w;
+  if(uFirst > .5) c = min(c, vec3(40.))*smoothstep(.8, 2.4, max(c.r, max(c.g, c.b)));
+  gl_FragColor = vec4(c, 1.);
+}`, { tSrc: { value: null }, uTexel: { value: new THREE.Vector2() }, uFirst: { value: 0 } });
+
+const upMat = pass(/* glsl */`
+uniform sampler2D tSrc;
+uniform vec2 uTexel;
+void main(){
+  vec3 c = texture2D(tSrc, vUv).rgb*4.;
+  c += (texture2D(tSrc, vUv + vec2(uTexel.x, 0.)).rgb + texture2D(tSrc, vUv - vec2(uTexel.x, 0.)).rgb + texture2D(tSrc, vUv + vec2(0., uTexel.y)).rgb + texture2D(tSrc, vUv - vec2(0., uTexel.y)).rgb)*2.;
+  c += texture2D(tSrc, vUv + uTexel).rgb + texture2D(tSrc, vUv - uTexel).rgb + texture2D(tSrc, vUv + vec2(uTexel.x, -uTexel.y)).rgb + texture2D(tSrc, vUv + vec2(-uTexel.x, uTexel.y)).rgb;
+  gl_FragColor = vec4(c/16., 1.);
+}`, { tSrc: { value: null }, uTexel: { value: new THREE.Vector2() } }, { transparent: true, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor });
+
+const shaftMat = pass(/* glsl */`
+uniform sampler2D tSrc;
+uniform vec2 uSun;
+uniform float uAmount;
+void main(){
+  vec2 d = (uSun - vUv)*.92/30.;
+  float j = fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))), w = 1.;
+  vec3 s = vec3(0.);
+  for(int i = 0; i < 30; i++){
+    vec2 p = vUv + d*(float(i) + j), e = step(abs(p - .5), vec2(.5));
+    s += min(textureLod(tSrc, p, 0.).rgb, vec3(6.))*w*e.x*e.y;
+    w *= .945;
+  }
+  gl_FragColor = vec4(s/30.*uAmount, 1.);
+}`, { tSrc: { value: null }, uSun: { value: new THREE.Vector2(0.5, 0.5) }, uAmount: { value: 0 } });
+
+const lens = { wet: 0, age: 9, sheet: 0, zoom: 0, roll: 0, fade: 0 };
+const printMat = pass(/* glsl */`
+uniform sampler2D tFilm, tBloom, tShafts;
+uniform vec2 uFoe;
+uniform vec3 uTint;
+uniform float uAspect, uTime, uZoom, uRoll, uWet, uAge, uSheet, uExpo, uPower, uSat, uFade;
+
+vec3 hash3(vec2 p){
+  vec3 q = fract(vec3(p.xyx)*vec3(.1031, .1030, .0973));
+  q += dot(q, q.yxz + 33.33);
+  return fract((q.xxy + q.yzz)*q.zyx);
+}
+/* drops that sit on the lens and shrink as they dry: offset, cover */
+vec3 beads(vec2 c, float grid, float seed){
+  vec2 p = c*grid + seed, id = floor(p);
+  vec3 h = hash3(id + seed);
+  vec2 d = fract(p) - .5 - (h.xy - .5)*.5;
+  float r = (.09 + .27*h.z*h.z)*smoothstep(.35 + .65*h.x, .0, uAge/3.4) + 1e-4;
+  float m = smoothstep(r, r*.5, length(d))*step(.002, r);
+  return vec3(d/r*m, m);
+}
+/* drops the wind drives outwards from the middle of the view */
+vec3 runners(vec2 c){
+  float r = length(c) + 1e-4;
+  vec2 p = vec2(atan(c.y, c.x)*7.0028, log(r)*3. - uAge*(1.1 + uZoom*8.)), id = floor(p);
+  vec3 h = hash3(id + 7.);
+  vec2 d = vec2(fract(p.x) - .5 - (h.x - .5)*.5, (fract(p.y) - .5 - (h.y - .5)*.3)*.34);
+  float q = .15*h.z*step(.42, h.z)*smoothstep(2.6, .4, uAge + h.x) + 1e-4, m = smoothstep(q, q*.35, length(d))*step(.002, q);
+  vec2 dir = c/r;
+  return vec3((vec2(-dir.y, dir.x)*d.x + dir*d.y)/q*m, m);
+}
+vec3 agx(vec3 v){
+  const mat3 into = mat3(.842479062253094, .0423282422610123, .0423756549057051, .0784335999999992, .878468636469772, .0784336, .0792237451477643, .0791661274605434, .879142973793104);
+  const mat3 back = mat3(1.19687900512017, -.0528968517574562, -.0529716355144438, -.0980208811401368, 1.15190312990417, -.0980434501171241, -.0990297440797205, -.0989611768448433, 1.15107367264116);
+  v = clamp((log2(max(into*v, vec3(1e-8))) + 12.47393)/16.5, 0., 1.);
+  vec3 a = v*v, b = a*a;
+  v = 15.5*b*a - 40.14*b*v + 31.96*b - 6.868*a*v + .4298*a + .1191*v - .00232;
+  v = pow(max(v, vec3(0.)), vec3(uPower));
+  float l = dot(v, vec3(.2126, .7152, .0722));
+  return back*(l + uSat*(v - l));
+}
+void main(){
+  vec2 uv = vUv, c = (uv - .5)*vec2(uAspect, 1.);
+  float cover = 0.;
+  if(uWet > .004){
+    vec3 a = beads(c, 9., 3.1) + beads(c, 17., 8.7)*.8, b = runners(c);
+    uv -= (a.xy*.020 + b.xy*.026)*uWet;
+    cover = min(a.z + b.z, 1.)*uWet;
+  }
+  uv += vec2(sin(vUv.y*31. + uTime*41.) + sin(vUv.x*23. - uTime*29.), sin(vUv.x*37. + uTime*33.))*.011*uSheet;
+  uv = clamp(uv, .001, .999);
+
+  vec2 out1 = uv - uFoe;
+  float reach = length(out1*vec2(uAspect, 1.));
+  vec2 vel = out1*uZoom*smoothstep(.12, .85, reach) + vec2(-c.y/uAspect, c.x)*uRoll;
+  vec4 mid = texture2D(tFilm, uv);
+  vec3 sum = mid.rgb;
+  float w = 1., j = hash3(gl_FragCoord.xy + fract(uTime)*61.).x - .5;
+  if(mid.a > .5) for(int i = 0; i < 8; i++){
+    vec4 s = textureLod(tFilm, clamp(uv + vel*((float(i) + .5 + j)/8. - .5), .001, .999), 0.);
+    float k = clamp(s.a, 0., 1.);
+    sum += s.rgb*k; w += k;
+  }
+  vec3 col = sum/w;
+  if(any(isnan(col))) col = vec3(0.);
+
+  col += texture2D(tBloom, uv).rgb*.05 + texture2D(tShafts, uv).rgb;
+  col = col*uExpo*uTint;
+  col = mix(col, col*1.12 + .012, cover*.6);
+  col += vec3(.55, .62, .66)*uSheet*.55;
+  col *= 1. - .34*smoothstep(.38, 1.12, length(c));
+  col = agx(col*uFade);
+  col += (hash3(gl_FragCoord.xy + fract(uTime*7.)*113.).y - .5)*.016;
+  gl_FragColor = vec4(clamp(col, 0., 1.), 1.);
+}`, {
+  tFilm: { value: null }, tBloom: { value: null }, tShafts: { value: null }, uFoe: { value: new THREE.Vector2(0.5, 0.5) }, uTint: { value: look.tint },
+  uAspect: { value: 1 }, uTime: U.uTime, uZoom: { value: 0 }, uRoll: { value: 0 }, uWet: { value: 0 }, uAge: { value: 9 }, uSheet: { value: 0 },
+  uExpo: { value: 1 }, uPower: { value: 1.15 }, uSat: { value: 1.15 }, uFade: { value: 1 }
+});
+
+const HDR = { type: THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
+const view = { w: 0, h: 0 };
+let film = null, mirrorRT = null, shadowRT = null, shaftRT = null, bloom = [];
+function allocate() {
+  const q = TIERS[tier], dpr = Math.min(window.devicePixelRatio || 1, 1.75) * q.scale * squeeze;
+  const w = view.w = Math.max(2, Math.round(window.innerWidth * dpr)), h = view.h = Math.max(2, Math.round(window.innerHeight * dpr));
+  renderer.setPixelRatio(1);
+  renderer.setSize(w, h, false);
+  for (const t of [film, mirrorRT, shaftRT, ...bloom]) if (t) t.dispose();
+  const of = (k, extra) => new THREE.WebGLRenderTarget(Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), { ...HDR, depthBuffer: false, ...extra });
+  film = of(1, { samples: q.msaa, depthBuffer: true, stencilBuffer: true });
+  mirrorRT = of(q.mirror, { depthBuffer: true, stencilBuffer: true });
+  shaftRT = of(0.25);
+  bloom = [1, 2, 3, 4, 5, 6].map(k => of(1 / 2 ** k));
+  if (!shadowRT || shadowRT.width !== q.shadow) {
+    if (shadowRT) { shadowRT.depthTexture.dispose(); shadowRT.dispose(); shadowRT = null; }
+    if (q.shadow) shadowRT = new THREE.WebGLRenderTarget(q.shadow, q.shadow, { depthTexture: new THREE.DepthTexture(q.shadow, q.shadow, THREE.UnsignedIntType) });
+  }
+  U.uShadowMap.value = shadowRT ? shadowRT.depthTexture : null;
+  U.uShadowOn.value = shadowRT ? 1.15 / q.shadow : 0;
+  for (const t of trees) t.count = Math.ceil(t.userData.full * q.leaves);
+  camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
+  seaMat.uniforms.uMirror.value = mirrorRT.texture;
+  seaMat.uniforms.uMirrorOn.value = 1;
+  printMat.uniforms.uAspect.value = camera.aspect;
+}
+allocate();
+window.addEventListener('resize', allocate);
+
+const HALF = 135, sunCam = new THREE.OrthographicCamera(-HALF, HALF, HALF, -HALF, 1, 1700);
+sunCam.layers.set(LAYER_SHADOW);
+const mirrorCam = new THREE.PerspectiveCamera();
+mirrorCam.layers.set(LAYER_MIRROR);
+mirrorCam.matrixAutoUpdate = false;
+mirrorCam.matrixWorldAutoUpdate = false;
+const TO_UV = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
+const spot = v3(), lx = v3(), ly = v3(), lz = v3(), ahead = v3();
+
+function drawShadows() {
+  if (!shadowRT) return;
+  const sun = U.uSunDir.value, e = camera.matrixWorld.elements;
+  spot.set(camera.position.x - e[8] * 75, Math.min(camera.position.y, 40) * 0.6, camera.position.z - e[10] * 75);
+  // move in whole texels so that shadow edges stay put
+  lz.copy(sun); lx.set(0, 1, 0).cross(lz).normalize(); ly.crossVectors(lz, lx);
+  const texel = 2 * HALF / shadowRT.width, a = spot.dot(lx), b = spot.dot(ly), c = spot.dot(lz);
+  spot.set(0, 0, 0).addScaledVector(lx, Math.round(a / texel) * texel).addScaledVector(ly, Math.round(b / texel) * texel).addScaledVector(lz, c);
+  sunCam.position.copy(spot).addScaledVector(sun, 850);
+  sunCam.up.set(0, 1, 0);
+  sunCam.lookAt(spot);
+  sunCam.updateMatrixWorld();
+  U.uShadowMat.value.multiplyMatrices(TO_UV, sunCam.projectionMatrix).multiply(sunCam.matrixWorldInverse);
+  scene.overrideMaterial = depthMat;
+  renderer.setRenderTarget(shadowRT);
+  renderer.clear();
+  renderer.render(scene, sunCam);
+  scene.overrideMaterial = null;
+}
+function drawMirror() {
+  const e = camera.matrixWorld.elements;
+  lz.set(e[8], -e[9], e[10]); ly.set(e[4], -e[5], e[6]); lx.crossVectors(ly, lz);
+  mirrorCam.matrixWorld.makeBasis(lx, ly, lz).setPosition(e[12], -e[13], e[14]);
+  mirrorCam.matrix.copy(mirrorCam.matrixWorld);
+  mirrorCam.matrixWorldInverse.copy(mirrorCam.matrixWorld).invert();
+  mirrorCam.projectionMatrix.copy(camera.projectionMatrix);
+  mirrorCam.projectionMatrixInverse.copy(camera.projectionMatrixInverse);
+  seaMat.uniforms.uMirrorMat.value.multiplyMatrices(TO_UV, mirrorCam.projectionMatrix).multiply(mirrorCam.matrixWorldInverse);
+  U.uClip.value = 1;
+  U.uPix.value = mirrorRT.height / 2;
+  renderer.setRenderTarget(mirrorRT);
+  renderer.clear();
+  renderer.render(scene, mirrorCam);
+  U.uClip.value = 0;
+}
+function drawFrame(inCave) {
+  if (inCave < 0.98) drawShadows();
+  drawMirror();
+  U.uPix.value = view.h / 2;
+  renderer.setRenderTarget(film);
+  renderer.clear();
+  renderer.render(scene, camera);
+
+  downMat.uniforms.uFirst.value = 1;
+  let src = film;
+  for (const t of bloom) {
+    downMat.uniforms.tSrc.value = src.texture;
+    downMat.uniforms.uTexel.value.set(1 / src.width, 1 / src.height);
+    run(downMat, t);
+    downMat.uniforms.uFirst.value = 0;
+    src = t;
+  }
+  // light shafts, only while the sun or moon is somewhere ahead
+  ahead.copy(U.uSunDir.value).multiplyScalar(1000).add(camera.position).project(camera);
+  const e = camera.matrixWorld.elements, facing = -(U.uSunDir.value.x * e[8] + U.uSunDir.value.y * e[9] + U.uSunDir.value.z * e[10]);
+  shaftMat.uniforms.tSrc.value = bloom[1].texture;
+  shaftMat.uniforms.uSun.value.set(clamp(ahead.x * 0.5 + 0.5, -1.5, 2.5), clamp(ahead.y * 0.5 + 0.5, -1.5, 2.5));
+  shaftMat.uniforms.uAmount.value = facing > 0 ? 0.85 * smooth(0.15, 0.7, facing) * (1 - 0.6 * smooth(0.3, 0.8, U.uSunDir.value.y)) : 0;
+  run(shaftMat, shaftRT);
+  for (let i = bloom.length - 1; i > 0; i--) {
+    upMat.uniforms.tSrc.value = bloom[i].texture;
+    upMat.uniforms.uTexel.value.set(1 / bloom[i].width, 1 / bloom[i].height);
+    run(upMat, bloom[i - 1]);
+  }
+  const u = printMat.uniforms;
+  u.tFilm.value = film.texture; u.tBloom.value = bloom[0].texture; u.tShafts.value = shaftRT.texture;
+  u.uZoom.value = lens.zoom; u.uRoll.value = lens.roll; u.uWet.value = lens.wet; u.uAge.value = lens.age; u.uSheet.value = lens.sheet;
+  u.uPower.value = look.power; u.uSat.value = look.sat; u.uFade.value = lens.fade;
+  run(printMat, null);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Sound, all synthesised. Off until asked for.                       */
+/* ------------------------------------------------------------------ */
+const sound = (() => {
+  let ctx = null, on = false, n = null, clacks = 0, chord = '';
+  const CHORDS = [
+    [[146.8, 220.0, 329.6, 370.0], [123.5, 185.0, 293.7, 440.0]],
+    [[196.0, 293.7, 370.0, 493.9], [164.8, 246.9, 392.0, 587.3]],
+    [[116.5, 174.6, 293.7, 440.0], [98.0, 146.8, 233.1, 349.2]],
+    [[146.8, 174.6, 261.6, 329.6], [110.0, 164.8, 220.0, 261.6]]
+  ];
+  function build() {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const rate = ctx.sampleRate, out = ctx.createGain(), squash = ctx.createDynamicsCompressor();
+    out.gain.value = 0;
+    out.connect(squash); squash.connect(ctx.destination);
+    const hall = ctx.createConvolver(), send = ctx.createGain(), ir = ctx.createBuffer(2, Math.floor(rate * 2.6), rate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3.2; }
+    hall.buffer = ir; send.gain.value = 0.05;
+    send.connect(hall); hall.connect(out);
+    // looping noise whose tail is folded over its head, so the seam is silent
+    const noise = (sec, brown) => {
+      const len = Math.floor(sec * rate), fold = Math.floor(0.2 * rate), b = ctx.createBuffer(2, len, rate);
+      for (let c = 0; c < 2; c++) {
+        const raw = new Float32Array(len + fold), d = b.getChannelData(c);
+        let l = 0;
+        for (let i = 0; i < raw.length; i++) { const w = Math.random() * 2 - 1; if (brown) { l = (l + 0.02 * w) / 1.02; raw[i] = l * 3.4; } else raw[i] = w; }
+        for (let i = 0; i < len; i++) { const k = Math.min(i / fold, 1); d[i] = raw[i] * Math.sqrt(k) + (i < fold ? raw[len + i] * Math.sqrt(1 - k) : 0); }
+      }
+      return b;
+    };
+    const white = noise(3, false), brown = noise(4.3, true);
+    const voice = (buffer, type, freq, q, speed = 1) => {
+      const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      s.buffer = buffer; s.loop = true; s.playbackRate.value = speed;
+      f.type = type; f.frequency.value = freq; f.Q.value = q; g.gain.value = 0;
+      s.connect(f); f.connect(g); g.connect(out); g.connect(send); s.start();
+      return { f: f.frequency, g: g.gain };
+    };
+    const wind = voice(white, 'bandpass', 500, 0.7), gust = voice(white, 'highpass', 3200, 0.4, 0.83), roll = voice(brown, 'lowpass', 170, 0.8), falls = voice(white, 'lowpass', 1100, 0.3, 0.71), surf = voice(brown, 'lowpass', 520, 0.3, 0.9);
+    const humOsc = ctx.createOscillator(), humF = ctx.createBiquadFilter(), hum = ctx.createGain();
+    humOsc.type = 'sawtooth'; humF.type = 'lowpass'; humF.frequency.value = 320; hum.gain.value = 0;
+    humOsc.connect(humF); humF.connect(hum); hum.connect(out); hum.connect(send); humOsc.start();
+    const pad = ctx.createGain(), padF = ctx.createBiquadFilter(), oscs = [];
+    pad.gain.value = 0; padF.type = 'lowpass'; padF.frequency.value = 900;
+    padF.connect(pad); pad.connect(out); pad.connect(send);
+    for (let i = 0; i < 4; i++) for (const cents of [-5, 6]) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = cents < 0 ? 'triangle' : 'sine'; o.detune.value = cents + i; o.frequency.value = 200; g.gain.value = 0.25 / (1 + i * 0.35);
+      o.connect(g); g.connect(padF); o.start(); oscs.push([o.frequency, i]);
+    }
+    const strike = (level, pitch) => {
+      const t = ctx.currentTime, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), o = ctx.createOscillator(), og = ctx.createGain();
+      s.buffer = white; f.type = 'bandpass'; f.frequency.value = pitch; f.Q.value = 5;
+      g.gain.setValueAtTime(level, t); g.gain.exponentialRampToValueAtTime(0.0005, t + 0.07);
+      s.connect(f); f.connect(g); g.connect(out); g.connect(send); s.start(t, Math.random() * 2, 0.09);
+      o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(62, t + 0.09);
+      og.gain.setValueAtTime(level * 0.35, t); og.gain.exponentialRampToValueAtTime(0.0005, t + 0.1);
+      o.connect(og); og.connect(out); o.start(t); o.stop(t + 0.12);
+    };
+    n = { out, send, wind, gust, roll, falls, surf, humOsc, hum, pad, padF, oscs, strike };
+  }
+  return {
+    get on() { return on; },
+    toggle() {
+      try { if (!ctx) build(); } catch (e) { return false; }
+      on = !on;
+      const t = ctx.currentTime;
+      n.out.gain.cancelScheduledValues(t);
+      n.out.gain.setTargetAtTime(on ? 0.85 : 0, t, on ? 0.4 : 0.12);
+      if (on) ctx.resume(); else setTimeout(() => { if (!on) ctx.suspend(); }, 700);
+      return on;
+    },
+    hush(hidden) { if (ctx && on) { if (hidden) ctx.suspend(); else ctx.resume(); } },
+    /* v speed, s position, y height, cave 0..1, lift 0..1, torrent 0..1 */
+    update({ v, s, y, cave: cv, lift, torrent, skim, time }) {
+      if (!on || !n) return;
+      const t = ctx.currentTime, k = v / 40, to = (p, x, tc = 0.09) => p.setTargetAtTime(x, t, tc);
+      to(n.wind.g, 0.62 * k ** 1.9 * (1 - 0.45 * cv)); to(n.wind.f, 260 + 900 * k);
+      to(n.gust.g, 0.13 * k ** 2.6 * (0.8 + 0.4 * noise3(time * 1.7, 4, 9)) + 0.22 * skim);
+      to(n.roll.g, 1.15 * k ** 0.9 * (1 + 0.8 * cv)); to(n.roll.f, 95 + 190 * k);
+      to(n.hum.gain, 0.075 * k * (1 + cv)); to(n.humOsc.frequency, 26 + 82 * k);
+      to(n.falls.g, 0.75 * torrent ** 2);
+      to(n.surf.g, (0.30 + 0.16 * Math.sin(time * 0.7)) * Math.exp(-y / 22) * (1 - 0.7 * cv), 0.4);
+      to(n.send.gain, 0.05 + 0.55 * cv, 0.25);
+      to(n.pad.gain, 0.10 + 0.07 * lift + 0.10 * cv - 0.055 * smooth(18, 36, v), 0.8);
+      to(n.padF.frequency, 620 + 700 * lift + 380 * cv, 0.8);
+      const key = look.chord * 2 + Math.floor(time / 9.5) % 2;
+      if (key !== chord) { chord = key; const c = CHORDS[look.chord][key % 2]; for (const [f, i] of n.oscs) to(f, c[i], 0.9); }
+      const c = Math.floor(s / 1.15);
+      if (c !== clacks) { clacks = c; if (lift > 0.5 && v > 1) n.strike(0.42 + 0.1 * (c % 2), c % 2 ? 1750 : 2150); }
+    },
+    thump() { if (on && n) n.strike(0.9, 900); }
+  };
+})();
+
+/* ------------------------------------------------------------------ */
+/*  The ride                                                           */
+/* ------------------------------------------------------------------ */
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;   // waits for a tap, keeps the head steady
+const here = newPose(), there = newPose();
+const fwd = v3(), side = v3(), up = v3(), upWas = v3(0, 1, 0), back = v3(), probe = v3(), frameM = new THREE.Matrix4();
+const gaze = { yaw: 0, pitch: 0, ty: 0, tp: 0, held: false, x: 0, y: 0 };
+const state = { ride: 3.2, rate: still ? 0 : 1, paused: still, sea: 0, fov: 60, iris: 1, lastS: 0, wetness: 0, name: '' };
+const PLACES = [
+  [0, 'Harbour'], [track.S.lift, 'Lift hill'], [track.S.crest, 'The ledge'], [track.S.dive, 'The dive'], [track.S.skim, 'Sea arch'], [track.S.rise, 'Banked rise'],
+  [track.S.loop, 'Bridge loop'], [track.S.hill, 'Lantern village'], [track.S.slalom, 'The needles'], [cave.sIn, 'Glowworm cave'], [cave.sOut - 6, 'The falls'],
+  [cave.sFall + 55, 'Open water'], [track.S.giant, 'The Giant'], [track.S.skips, 'Skipping home'], [track.S.brake, 'Harbour']
+];
+
+function advance(dt) {
+  const { T, L, S } = track;
+  state.sea += dt;
+  state.rate += ((state.paused ? 0 : 1) - state.rate) * (1 - Math.exp(-dt * 2.4));
+  if (state.paused && state.rate < 0.004) state.rate = 0;
+  state.ride += dt * state.rate;
+  const lap = Math.floor(state.ride / T), t = state.ride - lap * T, s = track.sAt(t);
+  track.pose(s, here);
+  const v = here.v * state.rate, rough = still ? 0 : (v / 40) ** 2, q = state.sea;
+  const cv = smooth(cave.sIn - 2, cave.sIn + 26, s) * (1 - smooth(cave.sOut - 24, cave.sOut + 3, s));
+
+  // The hour turns over in the dark between the two mouths.
+  const turn = cave.sOut - 78;
+  setHour(lap + smooth(cave.sIn + 34, turn, s), clamp((s > turn ? s - cave.sOut : s + L - cave.sOut) / (L - cave.sOut + cave.sIn), 0, 1));
+
+  // Head: rides with the car, looks a little way down the track, gives under load.
+  track.pose(s + clamp(here.v * 0.42, 5, 17), there);
+  fwd.copy(there.p).sub(here.p).normalize().lerp(here.t, 0.48).normalize();
+  up.copy(here.u).lerp(there.u, 0.10);
+  side.crossVectors(fwd, up).normalize();
+  up.crossVectors(side, fwd);
+  const ease = 1 - Math.exp(-dt * 9);
+  if (!gaze.held) { const k = Math.exp(-dt * 1.3); gaze.ty *= k; gaze.tp *= k; }
+  gaze.yaw += (gaze.ty - gaze.yaw) * ease;
+  gaze.pitch += (gaze.tp - gaze.pitch) * ease;
+  fwd.applyAxisAngle(up, gaze.yaw + noise3(q * 9, 20.5, 1.5) * 0.0024 * rough);
+  side.crossVectors(fwd, up).normalize();
+  fwd.applyAxisAngle(side, gaze.pitch + noise3(q * 10, 4.5, 33.5) * 0.0026 * rough);
+  up.crossVectors(side, fwd);
+  up.applyAxisAngle(fwd, (still ? 0 : clamp(here.gl * -0.012, -0.03, 0.03)) + noise3(q * 8, 3.5, 40.5) * 0.004 * rough);
+  side.crossVectors(fwd, up).normalize();
+  back.copy(fwd).negate();
+  camera.quaternion.setFromRotationMatrix(frameM.makeBasis(side, up, back));
+  const sink = still ? 0 : clamp((1 - here.gv) * 0.016, -0.06, 0.05);
+  camera.position.copy(here.p)
+    .addScaledVector(here.u, 0.30 + sink + (noise3(q * 13, 7.5, 3.5) * 0.015 + noise3(q * 29, 1.5, 8.5) * 0.006) * rough)
+    .addScaledVector(here.r, (still ? 0 : clamp(here.gl * -0.02, -0.04, 0.04)) + noise3(q * 11, 1.5, 0.5) * 0.012 * rough);
+
+  const pace = smooth(8, 42, v), across = 2 * Math.atan(Math.tan(37 * DEG) / camera.aspect) / DEG;
+  const want = Math.min(Math.max(60 + (still ? 4 : 17) * pace, Math.min(across, 94)), 98);
+  state.fov += (want - state.fov) * (dt ? 1 - Math.exp(-dt * 2.6) : 1);
+  camera.fov = state.fov;
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld();
+
+  // The car, the other trains, the lights that depend on where we are.
+  seat.matrix.copy(carMatrix(here, basis));
+  seat.matrixWorldNeedsUpdate = true;
+  runTrains(s, t);
+  flyBirds(q);
+  U.uTime.value = q;
+  sea.position.set(camera.position.x, 0, camera.position.z);
+  beam.rotation.y = q * 0.55;
+  SPRAY.uTrain.value = s;
+  SPRAY.uTrainV.value = here.v;
+  U.uLampPos.value.copy(here.p).addScaledVector(here.u, -0.55).addScaledVector(here.t, 2.3);
+  U.uLampDir.value.copy(there.p).sub(here.p).normalize();
+  U.uLampCol.value.setRGB(1, 0.86, 0.66).multiplyScalar(3.6 * cv + 2.6 * smooth(0.5, 1.6, look.lamps) * (1 - cv));
+  GAIN.bulbs.value = 0.10 + 0.72 * look.lamps;
+  GAIN.lanterns.value = 0.05 + 0.55 * look.lamps;
+  GAIN.motes.value = lerp(0.14 + 0.22 * look.lamps, 0.9, cv);
+
+  // Water on the lens, and eyes that need a moment after the dark.
+  const passed = x => state.lastS < x && s >= x && s - state.lastS < 60;
+  if (passed(cave.sFall)) { lens.age = 0; state.wetness = 1; }
+  else if (passed(S.skim + 24) || passed(S.hill + 4)) { lens.age = 0.8; state.wetness = 0.5; }
+  if (passed(S.crest)) sound.thump();
+  state.lastS = s;
+  if (cv > 0.99 && state.sea > 1200) state.sea -= 1200;              // keep the shader clock small, while nobody can see the sea jump
+  lens.age += dt;
+  lens.wet = state.wetness * (1 - smooth(2.3, 3.6, lens.age));
+  lens.sheet = state.wetness > 0.9 ? Math.exp(-lens.age * 5) : 0;
+  state.iris += (lerp(1, 1.9, cv) - state.iris) * (dt ? 1 - Math.exp(-dt * 1.7) : 1);
+  printMat.uniforms.uExpo.value = look.expo * state.iris;
+  const along = Math.max(fwd.dot(here.t), 0);
+  lens.zoom = still ? 0 : 0.085 * pace * along;
+  const spin = dt ? Math.asin(clamp(probe.crossVectors(upWas, up).dot(fwd), -1, 1)) / dt : 0;
+  lens.roll = still ? 0 : lerp(lens.roll, clamp(spin * 0.010, -0.034, 0.034), 0.5);
+  upWas.copy(up);
+  probe.copy(camera.position).addScaledVector(here.t, 60).project(camera);
+  printMat.uniforms.uFoe.value.set(clamp(probe.x * 0.5 + 0.5, 0, 1), clamp(probe.y * 0.5 + 0.5, 0, 1));
+
+  const torrent = Math.max(0, 1 - Math.hypot(camera.position.x - cave.x, camera.position.z - cave.z) / 95);
+  sound.update({
+    v, s, y: camera.position.y, cave: cv, torrent, time: q,
+    lift: smooth(S.lift - 6, S.lift + 6, s) * (1 - smooth(S.crest - 4, S.crest + 26, s)),
+    skim: smooth(S.skim, S.skim + 12, s) * (1 - smooth(S.rise - 6, S.rise + 12, s)) * state.rate
+  });
+  return { s, v, lap, cv };
+}
+
+/* ------------------------------------------------------------------ */
+/*  Instruments and controls                                           */
+/* ------------------------------------------------------------------ */
+const hud = { kmh: $('kmh'), alt: $('alt'), gee: $('gee'), hour: $('hour'), place: $('place'), dot: $('mapDot'), done: $('mapDone'), due: 0 };
+const onMap = (x, z) => [(x + 526) * 0.2665, (z + 92) * 0.2665];
+{
+  let d = '';
+  for (let i = 0; i < track.N; i += 10) { const [x, y] = onMap(track.pos[i * 3], track.pos[i * 3 + 2]); d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); }
+  $('mapLine').setAttribute('d', d + 'Z');
+  hud.done.setAttribute('d', d + 'Z');
+}
+function writeHud(now, info) {
+  if (now < hud.due) return;
+  hud.due = now + 90;
+  hud.kmh.textContent = Math.round(info.v * 3.6);
+  hud.alt.textContent = Math.max(0, Math.round(here.p.y));
+  hud.gee.textContent = lerp(1, here.gv, state.rate * state.rate).toFixed(1).replace('-0.0', '0.0').replace('-', '\u2212');
+  const [x, y] = onMap(here.p.x, here.p.z);
+  hud.dot.setAttribute('cx', x.toFixed(1)); hud.dot.setAttribute('cy', y.toFixed(1));
+  hud.done.setAttribute('stroke-dasharray', (info.s / track.L).toFixed(4) + ' 2');
+  let name = PLACES[0][1];
+  for (const [at, n] of PLACES) if (info.s >= at) name = n;
+  if (name !== state.name) hud.place.textContent = state.name = name;
+  if (hud.hour.textContent !== look.name) hud.hour.textContent = look.name;
+}
+
+let idle = 0;
+function wake(event, ms = 3200) {
+  document.body.classList.remove('idle');
+  clearTimeout(idle);
+  idle = setTimeout(() => document.body.classList.add('idle'), ms);
+}
+function setPaused(p) {
+  state.paused = p;
+  $('bPause').textContent = p ? 'Resume' : 'Pause';
+  if (!p) $('begin').hidden = true;
+}
+function toggleSound() { $('bSound').textContent = sound.toggle() ? 'Mute' : 'Turn sound on'; }
+function toggleFull() {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+}
+$('bSound').addEventListener('click', toggleSound);
+$('bPause').addEventListener('click', () => setPaused(!state.paused));
+$('bFull').addEventListener('click', toggleFull);
+$('begin').addEventListener('click', () => setPaused(false));
+// A mouse click should not leave focus on a button: the controls could then never fade, and Space would press it again.
+for (const b of document.querySelectorAll('button')) b.addEventListener('click', e => { if (e.detail) b.blur(); });
+if (!document.fullscreenEnabled) $('bFull').hidden = true;
+document.addEventListener('fullscreenchange', () => { $('bFull').textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen'; });
+window.addEventListener('keydown', e => {
+  wake();
+  if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  if (e.code === 'Space') { if (e.target.closest && e.target.closest('button')) return; e.preventDefault(); setPaused(!state.paused); }
+  else if (e.key === 'm' || e.key === 'M') toggleSound();
+  else if (e.key === 'f' || e.key === 'F') toggleFull();
+  else if (e.key === 'h' || e.key === 'H') document.body.classList.toggle('bare');
+});
+window.addEventListener('pointermove', wake);
+canvas.addEventListener('pointerdown', e => {
+  wake();
+  gaze.held = true; gaze.x = e.clientX; gaze.y = e.clientY;
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove', e => {
+  if (!gaze.held) return;
+  const k = 2.4 / Math.max(420, Math.min(window.innerWidth, window.innerHeight));
+  gaze.ty = clamp(gaze.ty + (e.clientX - gaze.x) * k, -2.7, 2.7);
+  gaze.tp = clamp(gaze.tp + (e.clientY - gaze.y) * k, -0.95, 1.1);
+  gaze.x = e.clientX; gaze.y = e.clientY;
+});
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(type, () => { gaze.held = false; });
+document.addEventListener('visibilitychange', () => sound.hush(document.hidden));
+canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); fail('The graphics driver reset. Reload the page to ride again.'); });
+
+/* Step down in quality while frames run long; undo it if the screen itself is the limit. */
+const meter = { n: 0, sum: 0, min: 1, skip: 30, steps: 0, first: 0, from: null, done: false };
+function govern(dt) {
+  if (meter.done || document.hidden) return;
+  if (meter.skip > 0) { meter.skip--; return; }
+  meter.sum += dt; meter.n++; meter.min = Math.min(meter.min, dt);
+  if (meter.sum < 1.5 || meter.n < 6) return;
+  const mean = meter.sum / meter.n, low = meter.min;
+  meter.sum = meter.n = 0; meter.min = 1;
+  if (mean < 1 / 40) return;
+  if (low > 0.031 && mean < 0.0355) { meter.done = true; return; }          // a steady 30 Hz display
+  if (!meter.from) { meter.from = [tier, squeeze]; meter.first = mean; }
+  if (meter.steps >= 3 && mean > meter.first * 0.9) { [tier, squeeze] = meter.from; meter.done = true; allocate(); return; }
+  if (tier > 0) tier--;
+  else if (squeeze > 0.6) squeeze *= 0.82;
+  else { meter.done = true; return; }
+  meter.steps++; meter.skip = 8;
+  allocate();
+}
+
+/* ------------------------------------------------------------------ */
+/*  Go                                                                 */
+/* ------------------------------------------------------------------ */
+let last = 0, born = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const raw = last ? (now - last) / 1000 : 0;
+  last = now;
+  if (!born) born = now;
+  lens.fade = smooth(0, 1300, now - born);
+  const info = advance(Math.min(raw, 0.25));
+  drawFrame(info.cv);
+  writeHud(now, info);
+  govern(raw);
+}
+$('veilMsg').textContent = 'Checking the lap bars';
+await breathe();
+advance(0);
+lens.fade = 1;
+renderer.setRenderTarget(film);
+renderer.compile(scene, camera);
+drawFrame(0);
+wake(null, 9000);                                                    // leave the controls up long enough to be found
+document.body.classList.remove('loading');
+$('veil').classList.add('gone');
+if (still) { setPaused(true); $('begin').hidden = false; }
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

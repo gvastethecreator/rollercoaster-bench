@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261222-000003-run-b9063a9d",
+  "cellId": "rollercoaster--b--claude-opus-5-6-max--a01",
+  "benchmarkId": "rollercoaster",
+  "promptLevel": "B",
+  "attempt": 1,
+  "requestedModel": "claude-opus-5-6-max",
+  "contributor": {
+    "github": "contributor",
+    "avatarUrl": ""
+  },
+  "effectiveModel": "claude-opus-5-6",
+  "effectiveModelSource": "runtime-observed",
+  "reasoning": "max",
+  "promptSha256": "59364c38a5cb01fb0c58245df80cc5955882ebc674097249fb22cf4cd337e8bc",
+  "status": "complete",
+  "adapter": "agent",
+  "harness": "claude-code",
+  "startedAt": "2026-12-22T00:00:14.059Z",
+  "completedAt": "2026-12-22T01:29:49.009Z",
+  "durationMs": 5374357,
+  "isolation": {
+    "capability": "fresh-context-no-sibling-outputs",
+    "adapter": "claude-code-cli-print-isolated-workdir",
+    "inheritedHistory": false,
+    "coordinatorContextExposed": false,
+    "evidence": "Fresh 'claude -p --safe-mode --restricted --strict-mcp-config --model claude-opus-5-6 --effort max' process (session 9c067041-ca0a-414d-bf72-38e57532968f) started in an empty opaque working directory outside the repository, with only the frozen prompt.md piped on stdin and a cleared environment. No coordinator conversation, sibling outputs, or evaluation criteria were passed. Tools: Read, Write, Edit, confined to that directory. The contributor's own Claude Code configuration was not loaded (no user CLAUDE.md, memory notes, skills, hooks, output style, installed plugins, or MCP servers)."
+  },
+  "tokenUsage": {
+    "input_tokens": 66,
+    "cache_read_input_tokens": 4851756,
+    "cache_creation_input_tokens": 551835,
+    "output_tokens": 639232,
+    "thinking_tokens": 547495,
+    "total_tokens": 6042889,
+    "source": "claude-code-cli-json-usage"
+  },
+  "toolCalls": {
+    "Edit": 50,
+    "Read": 20,
+    "Write": 1
+  },
+  "outputPaths": [
+    "output/index.html"
+  ],
+  "outputHashes": {
+    "output/index.html": "d10d712855637b734e6fd537eeeb85d9259abc7cfc1eaec6a9f7ee348ca1bb83"
+  },
+  "externalReceipts": [
+    {
+      "kind": "claude-code-session",
+      "locator": "9c067041-ca0a-414d-bf72-38e57532968f"
+    }
+  ],
+  "limitations": [
+    "The frozen prompt.md was piped verbatim as the user message. The execution envelope added one appended system-prompt line: 'Write your deliverable to output/index.html in the current directory.'",
+    "Tools were limited to Read, Write, and Edit (--tools). There was no shell or browser, so the worker could not execute or browser-test its output.",
+    "Permission denials reported by the CLI: 0.",
+    "2 responses reached the 128,000-token output cap. Claude Code's built-in recovery message asked the worker to resume; the coordinator sent nothing.",
+    "Claude Code 2.1.354 ran on macOS. It adds its own session details to the worker's context (working directory, platform, date, and the signed-in account's email address).",
+    "Reasoning effort 'max' is the --effort flag passed on the command line. The CLI's session log records effort 'max'; the usage report does not repeat it.",
+    "The three cells of this run executed concurrently as separate processes on the same host, each in its own opaque directory outside the repository.",
+    "startedAt/completedAt are the wrapper script's process clock around the claude invocation; durationMs is the CLI-reported duration_ms.",
+    "tokenUsage is copied from the CLI --output-format stream-json result; total_tokens is the sum of input, cache read, cache creation and output tokens.",
+    "Single exploratory attempt for this prompt level; no stability claim."
+  ],
+  "errors": []
+}
