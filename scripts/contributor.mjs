@@ -15,13 +15,13 @@ export function githubAvatarUrl(login) {
   const github = String(login || '')
     .trim()
     .replace(/^@/, '');
-  if (!github) return '';
+  if (!github || github === 'contributor') return '';
   return `https://github.com/${encodeURIComponent(github)}.png`;
 }
 
 function safeAvatarUrl(url, github) {
   const fallback = githubAvatarUrl(github);
-  if (!url) return fallback;
+  if (!fallback || !url) return fallback;
   try {
     const parsed = new URL(url);
     if (parsed.protocol !== 'https:') return fallback;

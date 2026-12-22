@@ -28,6 +28,13 @@ describe('resolveContributor', () => {
       avatarUrl: 'https://github.com/franky47.png',
     });
   });
+
+  it('keeps anonymous credit free of profile images when rebuilding the gallery', () => {
+    const { receipt } = stampContributor({
+      contributor: { github: 'contributor', avatarUrl: 'https://github.com/previous.png' },
+    });
+    expect(receipt.contributor).toEqual({ github: 'contributor', avatarUrl: '' });
+  });
 });
 
 describe('stampContributor', () => {

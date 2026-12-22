@@ -3352,8 +3352,11 @@
         + (playback === 'unknown' ? 'Untested' : 'Test ' + esc(playback)) + '</span>';
       if (state.mode === 'compare') return stats + result + '</footer>';
       const who = resolveContributor(rec && rec.contributor, DEFAULT_CONTRIBUTOR_GITHUB);
+      const credit = who.avatarUrl
+        ? '<a class="stat stat-who" href="https://github.com/' + esc(who.github) + '" data-tip="@' + esc(who.github) + '" aria-label="Contributor @' + esc(who.github) + '"><img src="' + esc(who.avatarUrl) + '" alt="" width="16" height="16"><span class="stat-text">@' + esc(who.github) + '</span></a>'
+        : '<span class="stat stat-who">' + esc(who.github) + '</span>';
       return stats + (state.mode === 'single' && playback === 'failed' ? result : '') + takeFacts(cell)
-        + '<a class="stat stat-who" href="https://github.com/' + esc(who.github) + '" data-tip="@' + esc(who.github) + '" aria-label="Contributor @' + esc(who.github) + '"><img src="' + esc(who.avatarUrl) + '" alt="" width="16" height="16"><span class="stat-text">@' + esc(who.github) + '</span></a>'
+        + credit
         + harnessMarkup(rec && rec.harness)
         + (rec && rec.showcaseFixed ? showcaseFixedBadge() : '')
         + '</footer>';
@@ -3546,8 +3549,10 @@
       const hashes = receipt.outputHashes || {};
       const hash = hashes['output/index.html'] || Object.values(hashes)[0];
       const who = resolveContributor(receipt.contributor, DEFAULT_CONTRIBUTOR_GITHUB);
-      const whoHtml = '<span class="who"><img src="' + esc(who.avatarUrl) + '" alt="" width="22" height="22">'
-        + '<a href="https://github.com/' + esc(who.github) + '">@' + esc(who.github) + '</a></span>';
+      const whoHtml = who.avatarUrl
+        ? '<span class="who"><img src="' + esc(who.avatarUrl) + '" alt="" width="22" height="22">'
+          + '<a href="https://github.com/' + esc(who.github) + '">@' + esc(who.github) + '</a></span>'
+        : esc(who.github);
       const row = (label, value, html) => '<dt>' + label + '</dt><dd>' + (html ? value : esc(fmt(value))) + '</dd>';
       const tokens = fmtOutputTokens(cell);
       const playback = cell.glance?.playback || 'unknown';
