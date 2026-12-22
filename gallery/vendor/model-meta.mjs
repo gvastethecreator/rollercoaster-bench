@@ -20,19 +20,22 @@ const MODEL_RELEASE_DATES = {
   'swe-2': '2026-09-10',
   // https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6
   'claude-opus-5-6': '2026-12-21',
+  'claude-sonnet-5-6': '2026-12-21',
   // https://www.anthropic.com/news/models
   // https://www.anthropic.com/claude/fable
   'claude-fable-5-2': '2026-11-09',
   'claude-haiku-5-5': '2026-10-07',
   'claude-sonnet-5-5': '2026-09-28',
   'claude-opus-5-5': '2026-09-22',
-  'claude-fable-5-1': '2026-09-15',
+  // https://platform.claude.com/docs/en/models/fable-5-1/overview
+  'claude-fable-5-1': '2026-09-01',
   'claude-opus-5': '2026-07-24',
   'claude-fable-5': '2026-06-09',
   'sonnet-4.6': '2026-02-17',
   'opus-4.6': '2026-02-05',
-  // https://learn.chatgpt.com/docs/whats-new/gpt-62-astra-sol
+  // https://learn.chatgpt.com/docs/whats-new/gpt-63-astra
   'gpt-6.3-astra': '2026-12-11',
+  // https://learn.chatgpt.com/docs/whats-new/gpt-62-astra-sol
   'gpt-6.2-astra': '2026-11-17',
   'gpt-6.2-sol': '2026-11-17',
   // https://developers.openai.com/api/docs/changelog
@@ -46,7 +49,9 @@ const MODEL_RELEASE_DATES = {
   'gpt-5.6-luna': '2026-07-09',
   // https://openai.com/index/introducing-gpt-5-3-codex-spark/
   'gpt-5.3-codex-spark': '2026-02-12',
-  // https://blog.google/innovation-and-ai/models-and-research/gemini-models/
+  // https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/
+  'gemini-helium': '2026-12-18',
+  // https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/
   'gemini-4-neon': '2026-11-18',
   // https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-hydrogen/
   'gemini-4-hydrogen': '2026-11-12',

@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261222-110657-run-a57d053a",
+  "cellId": "rollercoaster--c--claude-sonnet-5-6-max--a01",
+  "benchmarkId": "rollercoaster",
+  "promptLevel": "C",
+  "attempt": 1,
+  "requestedModel": "claude-sonnet-5-6-max",
+  "contributor": {
+    "github": "gvastethecreator",
+    "avatarUrl": "https://github.com/gvastethecreator.png"
+  },
+  "effectiveModel": "claude-sonnet-5-6",
+  "effectiveModelSource": "runtime-observed",
+  "reasoning": "max",
+  "promptSha256": "d67f3acf04e0e70c9d2f395531e198911a56f214d20da0e85d667adf6ac6abd9",
+  "status": "complete",
+  "adapter": "agent",
+  "harness": "claude-code",
+  "startedAt": "2026-12-22T14:07:22.439Z",
+  "completedAt": "2026-12-22T14:38:03.083Z",
+  "durationMs": 1838740,
+  "isolation": {
+    "capability": "fresh-context-no-sibling-outputs",
+    "adapter": "claude-code-cli-print-isolated-workdir",
+    "inheritedHistory": false,
+    "coordinatorContextExposed": false,
+    "evidence": "Fresh claude -p process (session 87512a7d-455b-472a-b410-752a6d0e36f6) in an empty directory outside the repository. Only the frozen prompt.md was sent on stdin. Used --safe-mode --restricted --strict-mcp-config --no-session-persistence. No sibling outputs or evaluation criteria were passed."
+  },
+  "tokenUsage": {
+    "input_tokens": 66,
+    "cache_creation_input_tokens": 204754,
+    "cache_read_input_tokens": 4115684,
+    "output_tokens": 294241,
+    "output_tokens_details": {
+      "thinking_tokens": 239560
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 204754,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 2926,
+        "cache_read_input_tokens": 203821,
+        "cache_creation_input_tokens": 2455,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 2455
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null,
+    "total_tokens": 4614745,
+    "source": "claude-code-cli-json-usage"
+  },
+  "toolCalls": {
+    "Write": 1,
+    "Edit": 38,
+    "Read": 9
+  },
+  "outputPaths": [
+    "output/index.html"
+  ],
+  "outputHashes": {
+    "output/index.html": "1fc09a3b54b3a83faba48a8a2fb8a9750d206d0fe5d017ed7d1b1bce083518b2"
+  },
+  "externalReceipts": [],
+  "limitations": [
+    "Claude Code 2.1.355 on Windows. Effort max is the requested --effort setting. The effective model was observed in the CLI assistant events.",
+    "The only appended system instruction was \"Write your deliverable to output/index.html in the current directory.\"",
+    "Only Read, Write and Edit were available. No shell or browser. Permission denials reported by the CLI: 0.",
+    "The three processes ran concurrently on one host. Timestamps bracket each launcher process. durationMs is the CLI duration_ms.",
+    "Token usage comes from the CLI stream-json result. total_tokens sums input, cache creation, cache read and output tokens. Thinking is included in output.",
+    "Single exploratory attempt for this level. No stability claim."
+  ],
+  "errors": []
+}

@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-22T14:22:32.731Z",
-  "runId": "20261222-000003-run-b9063a9d",
+  "generatedAt": "2026-12-22T14:41:47.562Z",
+  "runId": "20261222-110657-run-a57d053a",
   "label": "",
   "harness": "claude-code",
   "adapter": "agent",
@@ -68,6 +68,14 @@
       "pending": 0,
       "failed": 0,
       "playable": 4
+    },
+    {
+      "id": "claude-sonnet-5-6-max",
+      "complete": 3,
+      "unavailable": 0,
+      "pending": 0,
+      "failed": 0,
+      "playable": 3
     },
     {
       "id": "composer-2.5",
@@ -479,6 +487,7 @@
     }
   ],
   "dates": [
+    "2026-12-22-110657",
     "2026-12-22-000003",
     "2026-12-20-133446",
     "2026-12-17-163502",
@@ -611,6 +620,13 @@
     {
       "runId": "20260929-224224-run-223182a8",
       "date": "2026-09-29-224224",
+      "harness": "claude-code",
+      "adapter": "agent",
+      "label": ""
+    },
+    {
+      "runId": "20261222-110657-run-a57d053a",
+      "date": "2026-12-22-110657",
       "harness": "claude-code",
       "adapter": "agent",
       "label": ""
@@ -2081,6 +2097,135 @@
       "promptRevision": 1,
       "thinking": "",
       "modelKey": "claude-sonnet-5-5"
+    },
+    {
+      "cellId": "rollercoaster--a--claude-sonnet-5-6-max--a01",
+      "model": "claude-sonnet-5-6-max",
+      "experiment": "rollercoaster",
+      "title": "Rollercoaster",
+      "level": "A",
+      "attempt": 1,
+      "status": "complete",
+      "date": "2026-12-22-110657",
+      "runId": "20261222-110657-run-a57d053a",
+      "promptSha256": "7d8f6a676d816b3820ebc647d690220420c7f1df10cfd724abb1cc4c9e9dcd31",
+      "src": "claude-sonnet-5-6-max/rollercoaster-A/2026-12-22-110657/index.html",
+      "previewSrc": "claude-sonnet-5-6-max/rollercoaster-A/2026-12-22-110657/preview.mp4",
+      "receiptSrc": "claude-sonnet-5-6-max/rollercoaster-A/2026-12-22-110657/receipt.json",
+      "promptSrc": "claude-sonnet-5-6-max/rollercoaster-A/2026-12-22-110657/prompt.md",
+      "evaluationSrc": null,
+      "outputSha256": "e1d52870d804e7ef8c7a62dda7f1e8744c60c78595ca477cfd1c6369a5de53bd",
+      "glance": {
+        "outputTokens": 220833,
+        "playback": "unknown",
+        "durationMs": 1309234,
+        "harness": "claude-code",
+        "contributor": {
+          "github": "gvastethecreator",
+          "avatarUrl": "https://github.com/gvastethecreator.png"
+        },
+        "limitations": [
+          "Claude Code 2.1.355 on Windows. Effort max is the requested --effort setting. The effective model was observed in the CLI assistant events.",
+          "The only appended system instruction was \"Write your deliverable to output/index.html in the current directory.\"",
+          "Only Read, Write and Edit were available. No shell or browser. Permission denials reported by the CLI: 0.",
+          "The three processes ran concurrently on one host. Timestamps bracket each launcher process. durationMs is the CLI duration_ms.",
+          "Token usage comes from the CLI stream-json result. total_tokens sums input, cache creation, cache read and output tokens. Thinking is included in output.",
+          "Single exploratory attempt for this level. No stability claim."
+        ],
+        "showcaseFixed": false
+      },
+      "outputChars": 61966,
+      "outputTokensApprox": 15492,
+      "outputTokensMethod": "chars/4",
+      "promptRevision": 1,
+      "thinking": "max",
+      "modelKey": "claude-sonnet-5-6-max"
+    },
+    {
+      "cellId": "rollercoaster--b--claude-sonnet-5-6-max--a01",
+      "model": "claude-sonnet-5-6-max",
+      "experiment": "rollercoaster",
+      "title": "Rollercoaster",
+      "level": "B",
+      "attempt": 1,
+      "status": "complete",
+      "date": "2026-12-22-110657",
+      "runId": "20261222-110657-run-a57d053a",
+      "promptSha256": "59364c38a5cb01fb0c58245df80cc5955882ebc674097249fb22cf4cd337e8bc",
+      "src": "claude-sonnet-5-6-max/rollercoaster-B/2026-12-22-110657/index.html",
+      "previewSrc": "claude-sonnet-5-6-max/rollercoaster-B/2026-12-22-110657/preview.mp4",
+      "receiptSrc": "claude-sonnet-5-6-max/rollercoaster-B/2026-12-22-110657/receipt.json",
+      "promptSrc": "claude-sonnet-5-6-max/rollercoaster-B/2026-12-22-110657/prompt.md",
+      "evaluationSrc": null,
+      "outputSha256": "32aeb028c765e226279eb50e2c010739d57959d236728321cca21686cd082b02",
+      "glance": {
+        "outputTokens": 304915,
+        "playback": "unknown",
+        "durationMs": 1870789,
+        "harness": "claude-code",
+        "contributor": {
+          "github": "gvastethecreator",
+          "avatarUrl": "https://github.com/gvastethecreator.png"
+        },
+        "limitations": [
+          "Claude Code 2.1.355 on Windows. Effort max is the requested --effort setting. The effective model was observed in the CLI assistant events.",
+          "The only appended system instruction was \"Write your deliverable to output/index.html in the current directory.\"",
+          "Only Read, Write and Edit were available. No shell or browser. Permission denials reported by the CLI: 0.",
+          "The three processes ran concurrently on one host. Timestamps bracket each launcher process. durationMs is the CLI duration_ms.",
+          "Token usage comes from the CLI stream-json result. total_tokens sums input, cache creation, cache read and output tokens. Thinking is included in output.",
+          "Single exploratory attempt for this level. No stability claim."
+        ],
+        "showcaseFixed": false
+      },
+      "outputChars": 76186,
+      "outputTokensApprox": 19047,
+      "outputTokensMethod": "chars/4",
+      "promptRevision": 1,
+      "thinking": "max",
+      "modelKey": "claude-sonnet-5-6-max"
+    },
+    {
+      "cellId": "rollercoaster--c--claude-sonnet-5-6-max--a01",
+      "model": "claude-sonnet-5-6-max",
+      "experiment": "rollercoaster",
+      "title": "Rollercoaster",
+      "level": "C",
+      "attempt": 1,
+      "status": "complete",
+      "date": "2026-12-22-110657",
+      "runId": "20261222-110657-run-a57d053a",
+      "promptSha256": "d67f3acf04e0e70c9d2f395531e198911a56f214d20da0e85d667adf6ac6abd9",
+      "src": "claude-sonnet-5-6-max/rollercoaster-C/2026-12-22-110657/index.html",
+      "previewSrc": "claude-sonnet-5-6-max/rollercoaster-C/2026-12-22-110657/preview.mp4",
+      "receiptSrc": "claude-sonnet-5-6-max/rollercoaster-C/2026-12-22-110657/receipt.json",
+      "promptSrc": "claude-sonnet-5-6-max/rollercoaster-C/2026-12-22-110657/prompt.md",
+      "evaluationSrc": null,
+      "outputSha256": "1fc09a3b54b3a83faba48a8a2fb8a9750d206d0fe5d017ed7d1b1bce083518b2",
+      "glance": {
+        "outputTokens": 294241,
+        "playback": "unknown",
+        "durationMs": 1838740,
+        "harness": "claude-code",
+        "contributor": {
+          "github": "gvastethecreator",
+          "avatarUrl": "https://github.com/gvastethecreator.png"
+        },
+        "limitations": [
+          "Claude Code 2.1.355 on Windows. Effort max is the requested --effort setting. The effective model was observed in the CLI assistant events.",
+          "The only appended system instruction was \"Write your deliverable to output/index.html in the current directory.\"",
+          "Only Read, Write and Edit were available. No shell or browser. Permission denials reported by the CLI: 0.",
+          "The three processes ran concurrently on one host. Timestamps bracket each launcher process. durationMs is the CLI duration_ms.",
+          "Token usage comes from the CLI stream-json result. total_tokens sums input, cache creation, cache read and output tokens. Thinking is included in output.",
+          "Single exploratory attempt for this level. No stability claim."
+        ],
+        "showcaseFixed": false
+      },
+      "outputChars": 81152,
+      "outputTokensApprox": 20288,
+      "outputTokensMethod": "chars/4",
+      "promptRevision": 1,
+      "thinking": "max",
+      "modelKey": "claude-sonnet-5-6-max"
     },
     {
       "cellId": "rollercoaster--a--composer-2.5--a01",

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261222-110657-run-a57d053a",
+  "generatedAt": "2026-12-22T14:39:03.759Z",
+  "files": {
+    "cells/claude-sonnet-5-6-max/rollercoaster-A/output/index.html": "e1d52870d804e7ef8c7a62dda7f1e8744c60c78595ca477cfd1c6369a5de53bd",
+    "cells/claude-sonnet-5-6-max/rollercoaster-A/prompt.md": "7d8f6a676d816b3820ebc647d690220420c7f1df10cfd724abb1cc4c9e9dcd31",
+    "cells/claude-sonnet-5-6-max/rollercoaster-A/receipt.json": "a7f1092081bf41fc4672abf973b7c1359ee254a5a663a220d637cef46085ce35",
+    "cells/claude-sonnet-5-6-max/rollercoaster-A/receipt.template.json": "23ab35834360aaa5305c8fe9e6b30e84113073bdafd53cba438d7f45d41dcddf",
+    "cells/claude-sonnet-5-6-max/rollercoaster-B/output/index.html": "32aeb028c765e226279eb50e2c010739d57959d236728321cca21686cd082b02",
+    "cells/claude-sonnet-5-6-max/rollercoaster-B/prompt.md": "59364c38a5cb01fb0c58245df80cc5955882ebc674097249fb22cf4cd337e8bc",
+    "cells/claude-sonnet-5-6-max/rollercoaster-B/receipt.json": "4dff9faede580a3e1f32cbb2cdd13be9bb5d12c5f20af9afd6f489bd12fb4511",
+    "cells/claude-sonnet-5-6-max/rollercoaster-B/receipt.template.json": "f7e1578bd8d717f14c2655cb8bad63a0918c732e45513dce63be53839dffdaa3",
+    "cells/claude-sonnet-5-6-max/rollercoaster-C/output/index.html": "1fc09a3b54b3a83faba48a8a2fb8a9750d206d0fe5d017ed7d1b1bce083518b2",
+    "cells/claude-sonnet-5-6-max/rollercoaster-C/prompt.md": "d67f3acf04e0e70c9d2f395531e198911a56f214d20da0e85d667adf6ac6abd9",
+    "cells/claude-sonnet-5-6-max/rollercoaster-C/receipt.json": "2fde79b87a816b7f83bc5143e191c5cb608030c4f8b1b63eb4ec934c17432714",
+    "cells/claude-sonnet-5-6-max/rollercoaster-C/receipt.template.json": "9970c462edc18cdf4baba0966f34ec41d7be2cc5f581b2d9cc47c25f9ee13932",
+    "manifest.json": "e1f520c5851dbb3a09b1099d686f2beb8d4f05c52e57c6d816cd08aa1dc3c4d5"
+  }
+}
