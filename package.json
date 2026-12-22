@@ -16,15 +16,15 @@
     "deploy": "wrangler deploy"
   },
   "dependencies": {
-    "animejs": "^5.0.1"
+    "animejs": "^5.1.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
-    "playwright-core": "1.66.0",
+    "playwright-core": "1.66.1",
     "pngjs": "7.0.0",
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "vite-plus": "catalog:",
-    "wrangler": "^4.173.1"
+    "wrangler": "^4.176.1"
   },
-  "packageManager": "pnpm@12.29.0"
+  "packageManager": "pnpm@12.30.1"
 }
