@@ -35,6 +35,47 @@ export const GALLERY_SKIP = new Set([
   '.git',
 ]);
 
+const USER_PATH_RE =
+  /((?:[A-Za-z]:(?:\\+|\/+)|\/(?:mnt\/)?[cC]\/)Users(?:\\+|\/+)|\/(?:Users|home)\/)([A-Za-z0-9._-]+)(?=$|[^A-Za-z0-9._-])/g;
+const NEUTRAL_USER_NAMES = new Set(['user', 'public', 'default', 'default user', 'all users']);
+
+const GLOBAL_PLUGINS_LIST_RE = /(enabled global plugins\/skills) such as [^)]+/gi;
+const LOCAL_DRIVE_RE = /(?<![A-Za-z0-9_])(?:X:(?:\\+|\/+)|D:(?:\\+|\/+)DEV(?:\\+|\/+)?)/gi;
+
+export function sanitizeUserPathsInString(text) {
+  if (typeof text !== 'string') return text;
+  return text
+    .replace(USER_PATH_RE, (full, prefix, name) =>
+      NEUTRAL_USER_NAMES.has(name.toLowerCase()) ? full : `${prefix}user`,
+    )
+    .replace(GLOBAL_PLUGINS_LIST_RE, '$1')
+    .replace(LOCAL_DRIVE_RE, 'workspace/');
+}
+
+export function sanitizeReceiptUserPaths(value) {
+  let changed = false;
+  function walk(node) {
+    if (typeof node === 'string') {
+      const next = sanitizeUserPathsInString(node);
+      if (next !== node) changed = true;
+      return next;
+    }
+    if (Array.isArray(node)) {
+      return node.map(walk);
+    }
+    if (node && typeof node === 'object') {
+      const out = {};
+      for (const [k, v] of Object.entries(node)) {
+        out[k] = walk(v);
+      }
+      return out;
+    }
+    return node;
+  }
+  const receipt = walk(value);
+  return { receipt, changed };
+}
+
 export function parseGalleryArgs(argv) {
   return parseArgs(argv);
 }
@@ -145,8 +186,9 @@ export function indexPublishedCells(galleryDir, suite) {
         let receipt = existsSync(recPath) ? readJson(recPath) : null;
         if (receipt) {
           const stamped = stampContributor(receipt, fallbackGithubForReceipt(receipt));
-          if (stamped.changed) writeJson(recPath, stamped.receipt);
-          receipt = stamped.receipt;
+          const cleaned = sanitizeReceiptUserPaths(stamped.receipt);
+          if (stamped.changed || cleaned.changed) writeJson(recPath, cleaned.receipt);
+          receipt = cleaned.receipt;
         }
         const hasHtml = existsSync(htmlPath);
         if (!hasHtml) continue;
@@ -259,10 +301,9 @@ export function publishRun({ runDir, galleryDir, suite }) {
       copiedHtml++;
     }
     if (receipt) {
-      writeJson(
-        join(destDir, 'receipt.json'),
-        stampContributor(receipt, fallbackGithubForReceipt(receipt)).receipt,
-      );
+      const stamped = stampContributor(receipt, fallbackGithubForReceipt(receipt)).receipt;
+      const cleaned = sanitizeReceiptUserPaths(stamped).receipt;
+      writeJson(join(destDir, 'receipt.json'), cleaned);
       copiedReceipts++;
     }
     if (existsSync(promptPath) && (isPlayable(hasHtml, status) || receipt)) {

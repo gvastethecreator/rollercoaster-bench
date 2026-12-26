@@ -10,6 +10,7 @@ import {
   indexPublishedCells,
   parseGalleryArgs,
   publishRun,
+  sanitizeReceiptUserPaths,
   stripNoHtmlGalleryTakes,
   stripRetiredGalleryBenchmarks,
   writeCatalogFile,
@@ -434,6 +435,23 @@ describe('publishRun', () => {
       { id: 'rollercoaster', title: 'Rollercoaster' },
       { id: 'ant-colony', title: 'Ant Colony' },
       { id: 'fireworks', title: 'Fireworks' },
+    ]);
+  });
+
+  it('sanitizes local user paths in receipts without touching neutral placeholders', () => {
+    const { receipt, changed } = sanitizeReceiptUserPaths({
+      isolation: {
+        evidence:
+          'Temp dir C:\\Users\\alice\\AppData\\Local\\Temp\\x and /c/Users/bob/work and C:/Users/user/ok',
+      },
+      limitations: ['Loaded from C:\\Users\\alice\\.agents\\skills and /home/carol/app'],
+    });
+    expect(changed).toBe(true);
+    expect(receipt.isolation.evidence).toBe(
+      'Temp dir C:\\Users\\user\\AppData\\Local\\Temp\\x and /c/Users/user/work and C:/Users/user/ok',
+    );
+    expect(receipt.limitations).toEqual([
+      'Loaded from C:\\Users\\user\\.agents\\skills and /home/user/app',
     ]);
   });
 });
