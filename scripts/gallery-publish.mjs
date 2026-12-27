@@ -20,9 +20,12 @@ import { parseArgs } from './cli-args.mjs';
 import { buildAgentPack } from './agent-pack.mjs';
 import { ensureDir, readJson, writeJson } from './run-io.mjs';
 
+import { head, languageLinks } from './language.mjs';
+
 export const DEFAULT_EXPERIMENT_ORDER = ['rollercoaster'];
 
 export const GALLERY_SKIP = new Set([
+  'es',
   'fonts',
   'icons',
   'vendor',
@@ -381,6 +384,22 @@ export const VIEWER_MODULES = [
   'webmcp.mjs',
 ];
 
+// The viewer owns its labels. Prompts, generated pages and receipts remain byte-for-byte originals.
+function localizeViewer(template, lang) {
+  const page = template.replace(/\{\{([^{}]*)\}\}/g, (_, pair) => {
+    const parts = pair.split('|');
+    if (parts.length !== 2 || parts.some((part) => !part.trim())) {
+      throw new Error('Missing viewer translation: ' + pair);
+    }
+    return parts[lang === 'es' ? 1 : 0];
+  });
+  const home = 'https://benchmark.gvaste.dev';
+  return page
+    .replace('<!-- language metadata -->', () => '<base href="/">\n' + head(lang, home))
+    .replace('<!-- language links -->', () => languageLinks(lang))
+    .replace('href="#film"', lang === 'es' ? 'href="/es/#film"' : 'href="/#film"');
+}
+
 export function writeGalleryViewer({ galleryDir, scriptsDir, animeBundle }) {
   const vendor = ensureDir(join(galleryDir, 'vendor'));
   if (existsSync(animeBundle)) copyFileSync(animeBundle, join(vendor, 'anime.esm.min.js'));
@@ -391,8 +410,13 @@ export function writeGalleryViewer({ galleryDir, scriptsDir, animeBundle }) {
     copyFileSync(join(scriptsDir, name), join(vendor, name));
   }
   const template = readFileSync(join(scriptsDir, 'gallery-viewer.html'), 'utf8');
-  writeFileSync(join(galleryDir, 'index.html'), template);
-  return createHash('sha256').update(template).digest('hex').slice(0, 12);
+  const en = localizeViewer(template, 'en');
+  writeFileSync(join(galleryDir, 'index.html'), en);
+  writeFileSync(
+    join(ensureDir(join(galleryDir, 'es')), 'index.html'),
+    localizeViewer(template, 'es'),
+  );
+  return createHash('sha256').update(en).digest('hex').slice(0, 12);
 }
 
 export function finishGallery({

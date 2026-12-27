@@ -23,12 +23,12 @@ export function datesInMonth(dates, month) {
     .sort((a, b) => b.localeCompare(a));
 }
 
-export function formatMonth(month) {
+export function formatMonth(month, locale = 'en-US') {
   const match = String(month || '').match(/^(\d{4})-(\d{2})$/);
   if (!match) return String(month || '');
   const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, 1));
   if (Number.isNaN(date.getTime())) return String(month);
-  return new Intl.DateTimeFormat('en-US', {
+  return new Intl.DateTimeFormat(locale, {
     month: 'long',
     year: 'numeric',
     timeZone: 'UTC',

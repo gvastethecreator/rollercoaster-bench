@@ -1,6 +1,30 @@
 <!DOCTYPE html>
 <html lang="en" data-level="A" data-view-phase="boot">
 <head>
+  <base href="/">
+<link rel="alternate" hreflang="en" href="https://benchmark.gvaste.dev/">
+<link rel="alternate" hreflang="es" href="https://benchmark.gvaste.dev/es/">
+<link rel="alternate" hreflang="x-default" href="https://benchmark.gvaste.dev/">
+<script>
+{
+  let choice;
+  try { choice = localStorage.getItem('site.language'); } catch {}
+  const preferred = navigator.languages.find(tag => /^(en|es)(-|$)/i.test(tag));
+  const robot = navigator.webdriver || /bot|crawler|spider|slurp|facebookexternalhit|preview|lighthouse|headless|whatsapp/i.test(navigator.userAgent);
+  if (!robot && (choice === 'es' || (!choice && /^es/i.test(preferred || '')))) {
+    document.documentElement.style.visibility = 'hidden';
+    location.replace('/es/' + location.search + location.hash);
+  }
+}
+</script>
+<style>
+.site-language{display:flex;align-items:center;justify-content:center;position:relative;font:500 11px/1 ui-monospace,monospace;letter-spacing:0;text-transform:none;color:inherit;z-index:5}
+.site-language a{display:flex;align-items:center;box-sizing:border-box;width:44px;height:44px;padding:0 10px;color:inherit;text-decoration:none;opacity:.8}
+.site-language a:first-child{justify-content:flex-end}
+.site-language span{position:absolute;opacity:.6;pointer-events:none}
+.site-language a:is([aria-current],:hover){text-decoration:underline;text-underline-offset:3px;opacity:1}
+.site-language a:focus-visible{outline:2px solid currentColor;outline-offset:-5px}
+</style>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rollercoaster Bench</title>
@@ -1909,10 +1933,26 @@
       button, select, .drawer, .toast, .tip, .frames, .film, .film-text, .pick-caret { transition: none; }
       button:active { scale: 1; }
     }
+    .brand { flex-wrap: wrap; }
+    .brand .site-language { color: #aaa; margin: -4px auto -6px; }
+    @media (min-width: 901px) {
+      .app:not(.film-compact) .site-language { flex-basis: 100%; }
+      .film-compact .site-language { flex-direction: column; }
+      .film-compact .site-language a { justify-content: center; width: var(--control); }
+      .film-compact .site-language span { transform: rotate(90deg); }
+    }
+    @media (max-width: 900px) {
+      .brand { flex-wrap: nowrap; }
+      .brand .site-language { margin: 0; order: -1; }
+    }
+    @media (max-width: 520px) {
+      .app:not(.film-compact) #nav .icon { display: block; }
+      #nav .report-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    }
   </style>
 </head>
 <body>
-  <a class="skip" href="#film">Skip to takes</a>
+  <a class="skip" href="/#film">Skip to takes</a>
   <div class="app">
     <p class="sr-only" id="title">Take</p>
     <p class="sr-only" id="who" aria-live="polite"></p>
@@ -1925,6 +1965,19 @@
         <button type="button" class="tools-toggle" popovertarget="tools" aria-label="View options" data-tip="Filters, layout and shortcuts">
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 5h4m4 0h8M1 13h8m4 0h4"/><circle cx="7" cy="5" r="2"/><circle cx="11" cy="13" r="2"/></svg>
         </button>
+        <nav class="site-language" aria-label="Language"><a href="/" lang="en" hreflang="en" aria-label="English" aria-current="page">EN</a><span aria-hidden="true">/</span><a href="/es/" lang="es" hreflang="es" aria-label="Español">ES</a></nav>
+<script>
+{
+  const links = document.querySelectorAll('.site-language a');
+  for (const link of links) {
+    link.search = location.search;
+    link.hash = location.hash;
+    link.addEventListener('click', () => {
+      try { localStorage.setItem('site.language', link.lang); } catch {}
+    });
+  }
+}
+</script>
       </div>
       <nav class="report-group" id="nav" aria-label="View">
         <button type="button" class="report-btn" data-nav="single" data-icon="single" data-tip="One take"><span class="report-label">Single</span></button>
@@ -2077,7 +2130,7 @@
     } from './vendor/iframe-queue.mjs';
     import { readQuery, writeQuery } from './vendor/gallery-query.mjs';
     import { registerGalleryWebMcp } from './vendor/webmcp.mjs';
-    import { datesInMonth, formatMonth, formatRunInMonth, monthKey, monthsFromDates } from './vendor/run-month.mjs';
+    import { datesInMonth, formatMonth as monthLabel, formatRunInMonth, monthKey, monthsFromDates } from './vendor/run-month.mjs';
     import { findCell, maxPromptRevision, viewerModels } from './vendor/catalog.mjs';
     import { formatDateStamp } from './vendor/layout.mjs';
     import { DEFAULT_CONTRIBUTOR_GITHUB, resolveContributor } from './vendor/contributor.mjs';
@@ -2088,6 +2141,7 @@
     const sourceCache = new Map();
     const copiedTimers = new WeakMap();
     const filmDefault = () => window.matchMedia('(max-width: 900px)').matches;
+    const formatMonth = value => monthLabel(value, 'en-US');
     const parsedQuery = readQuery(location.search, { filmDefault: filmDefault() });
     let exploreFilm = filmDefault();
     const state = {
@@ -3154,12 +3208,16 @@
         'procedural-biped': '🦿'
       })[id] || '';
     }
+    function statusText(status) {
+      const names = { complete: 'complete', passed: 'passed', failed: 'failed', blocked: 'blocked', unavailable: 'unavailable', missing: 'missing', untested: 'untested', 'not captured': 'not captured' };
+      return names[status] || status;
+    }
     function playbackTip(result) {
-      return result === 'unknown' ? 'No playback test recorded for this HTML' : 'Recorded playback test ' + result;
+      return result === 'unknown' ? 'No playback test recorded for this HTML' : 'Recorded playback test ' + statusText(result);
     }
     function badge(status, tip) {
       const st = status || 'missing';
-      return '<span class="badge ' + esc(st) + '" data-tip="' + esc(tip || st) + '" aria-label="' + esc(tip || st) + '">' + icon(statusIcon(st)) + '<span class="badge-text">' + esc(st) + '</span></span>';
+      return '<span class="badge ' + esc(st) + '" data-tip="' + esc(tip || statusText(st)) + '" aria-label="' + esc(tip || statusText(st)) + '">' + icon(statusIcon(st)) + '<span class="badge-text">' + esc(statusText(st)) + '</span></span>';
     }
     function showcaseFixedBadge() {
       return '<span class="badge showcase-fixed" data-tip="Fixed for showcase" aria-label="Fixed for showcase">' + icon('fix') + '<span class="badge-text">fixed</span></span>';
@@ -3352,12 +3410,12 @@
       const playback = cell.glance?.playback || 'unknown';
       const tip = esc(playbackTip(playback));
       const result = '<span class="stat stat-playback ' + esc(playback) + '" data-tip="' + tip + '" aria-label="' + tip + '">'
-        + (playback === 'unknown' ? 'Untested' : 'Test ' + esc(playback)) + '</span>';
+        + (playback === 'unknown' ? 'Untested' : 'Test ' + esc(statusText(playback))) + '</span>';
       if (state.mode === 'compare') return stats + result + '</footer>';
       const who = resolveContributor(rec && rec.contributor, DEFAULT_CONTRIBUTOR_GITHUB);
       const credit = who.avatarUrl
         ? '<a class="stat stat-who" href="https://github.com/' + esc(who.github) + '" data-tip="@' + esc(who.github) + '" aria-label="Contributor @' + esc(who.github) + '"><img src="' + esc(who.avatarUrl) + '" alt="" width="16" height="16"><span class="stat-text">@' + esc(who.github) + '</span></a>'
-        : '<span class="stat stat-who">' + esc(who.github) + '</span>';
+        : '<span class="stat stat-who">' + esc(who.github === 'contributor' ? 'contributor' : who.github) + '</span>';
       return stats + (state.mode === 'single' && playback === 'failed' ? result : '') + takeFacts(cell)
         + credit
         + harnessMarkup(rec && rec.harness)
@@ -3555,7 +3613,7 @@
       const whoHtml = who.avatarUrl
         ? '<span class="who"><img src="' + esc(who.avatarUrl) + '" alt="" width="22" height="22">'
           + '<a href="https://github.com/' + esc(who.github) + '">@' + esc(who.github) + '</a></span>'
-        : esc(who.github);
+        : esc(who.github === 'contributor' ? 'contributor' : who.github);
       const row = (label, value, html) => '<dt>' + label + '</dt><dd>' + (html ? value : esc(fmt(value))) + '</dd>';
       const tokens = fmtOutputTokens(cell);
       const playback = cell.glance?.playback || 'unknown';
@@ -3842,7 +3900,7 @@
     }
     function paintStackHeading(panel, kind, key) {
       if (!panel) return;
-      scrambleTo(panel.querySelector('h2'), stackHeading(kind, stackLabel(key)), 'label');
+      scrambleTo(panel.querySelector('h2'), stackHeading(kind, stackLabel(key)).replace(/^Receipt/, 'Receipt'), 'label');
     }
     async function loadReceiptIntoPanel(panel, cell) {
       const body = panel.querySelector('.drawer-body');
@@ -4093,7 +4151,8 @@
     }
     function syncUrl() {
       const qs = writeQuery(state, { filmDefault: filmDefault() });
-      history.replaceState(null, '', qs ? '?' + qs : location.pathname);
+      history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
+      for (const link of document.querySelectorAll('.site-language a')) link.search = location.search;
     }
     function renderNav() {
       const currentExp = CATALOG.experiments.find(e => e.id === state.experiment) || {};

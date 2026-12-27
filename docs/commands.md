@@ -59,6 +59,8 @@ Adapters:
 
 ## Rebuild the gallery
 
+Keep viewer labels in `scripts/gallery-viewer.html` as `{{English|Spanish}}` pairs. The same command builds `/` and `/es/` from this template.
+
 Choose the command that matches your change.
 
 | Goal                                                | Command                                                                        |
