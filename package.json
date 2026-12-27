@@ -24,7 +24,7 @@
     "pngjs": "7.0.0",
     "typescript": "^7.1.2",
     "vite-plus": "catalog:",
-    "wrangler": "^4.176.1"
+    "wrangler": "^4.177.0"
   },
   "packageManager": "pnpm@12.30.1"
 }
