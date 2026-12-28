@@ -1,0 +1,5 @@
+name = "rollercoaster-bench"
+id = "rollercoaster-bench"
+icon = "icon.ico"
+url = "http://127.0.0.1:41777/"
+start = ["pnpm", "run", "dev", "--port", "41777"]
