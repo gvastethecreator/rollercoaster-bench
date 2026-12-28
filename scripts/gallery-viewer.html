@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html lang="en" data-level="A" data-view-phase="boot">
+<html lang="{{en|es}}" data-level="A" data-view-phase="boot">
 <head>
+  <!-- language metadata -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rollercoaster Bench</title>
@@ -9,19 +10,22 @@
   <link rel="icon" type="image/png" sizes="64x64" href="/icons/icon-64.png">
   <link rel="icon" type="image/svg+xml" sizes="any" href="/icons/icon.svg">
   <link rel="apple-touch-icon" href="/icons/icon-512.png">
-  <meta name="description" content="Ride and compare first-person rollercoasters that different AI models built from the same prompt.">
+  <meta name="description" content="{{Ride and compare first-person rollercoasters that different AI models built from the same prompt.|Subite a las montañas rusas que armaron distintos modelos de IA con el mismo prompt y comparalas en primera persona.}}">
+  <link rel="canonical" href="https://benchmark.gvaste.dev{{/|/es/}}">
   <meta property="og:title" content="Rollercoaster Bench">
-  <meta property="og:description" content="Ride and compare first-person rollercoasters that different AI models built from the same prompt.">
+  <meta property="og:description" content="{{Ride and compare first-person rollercoasters that different AI models built from the same prompt.|Subite a las montañas rusas que armaron distintos modelos de IA con el mismo prompt y comparalas en primera persona.}}">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://benchmark.gvaste.dev/">
-  <meta property="og:image" content="https://benchmark.gvaste.dev/astra-fable.png">
+  <meta property="og:site_name" content="Rollercoaster Bench">
+  <meta property="og:locale" content="{{en_US|es_AR}}">
+  <meta property="og:url" content="https://benchmark.gvaste.dev{{/|/es/}}">
+  <meta property="og:image" content="https://benchmark.gvaste.dev/{{astra-fable.png|astra-fable-es.png}}">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Which one is better? GPT-6.3 Astra races past a pagoda while Claude Fable 5.2 crosses a lake through glowing gates.">
+  <meta property="og:image:alt" content="{{Which one is better? GPT-6.3 Astra races past a pagoda while Claude Fable 5.2 crosses a lake through glowing gates.|¿Cuál te gusta más? GPT-6.3 Astra pasa a toda velocidad junto a una pagoda y Claude Fable 5.2 cruza un lago entre arcos de luz.}}">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://benchmark.gvaste.dev/astra-fable.png">
-  <meta name="twitter:image:alt" content="Which one is better? GPT-6.3 Astra races past a pagoda while Claude Fable 5.2 crosses a lake through glowing gates.">
+  <meta name="twitter:image" content="https://benchmark.gvaste.dev/{{astra-fable.png|astra-fable-es.png}}">
+  <meta name="twitter:image:alt" content="{{Which one is better? GPT-6.3 Astra races past a pagoda while Claude Fable 5.2 crosses a lake through glowing gates.|¿Cuál te gusta más? GPT-6.3 Astra pasa a toda velocidad junto a una pagoda y Claude Fable 5.2 cruza un lago entre arcos de luz.}}">
   <link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
   <link rel="alternate" type="application/json" href="agent.json" title="agent.json">
   <link rel="preload" href="fonts/DepartureMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
@@ -1911,35 +1915,52 @@
       button, select, .drawer, .toast, .tip, .frames, .film, .film-text, .pick-caret { transition: none; }
       button:active { scale: 1; }
     }
+    .brand { flex-wrap: wrap; }
+    .brand .site-language { color: #aaa; margin: -4px auto -6px; }
+    @media (min-width: 901px) {
+      .app:not(.film-compact) .site-language { flex-basis: 100%; }
+      .film-compact .site-language { flex-direction: column; }
+      .film-compact .site-language a { justify-content: center; width: var(--control); }
+      .film-compact .site-language span { transform: rotate(90deg); }
+    }
+    @media (max-width: 900px) {
+      .brand { flex-wrap: nowrap; }
+      .brand .site-language { margin: 0; order: -1; }
+    }
+    @media (max-width: 520px) {
+      .app:not(.film-compact) #nav .icon { display: block; }
+      #nav .report-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    }
   </style>
 </head>
 <body>
-  <a class="skip" href="#film">Skip to takes</a>
+  <a class="skip" href="#film">{{Skip to takes|Ir a las versiones}}</a>
   <div class="app">
-    <p class="sr-only" id="title">Take</p>
+    <p class="sr-only" id="title">{{Take|Versión}}</p>
     <p class="sr-only" id="who" aria-live="polite"></p>
-    <aside class="film" id="film" aria-label="Catalog">
+    <aside class="film" id="film" aria-label="{{Catalog|Catálogo}}">
       <div class="brand">
-        <h1 class="mark" id="mark" aria-label="Rollercoaster Bench" role="button" tabindex="0" title="Open selected take">
+        <h1 class="mark" id="mark" aria-label="Rollercoaster Bench" role="button" tabindex="0" title="{{Open selected take|Abrir la versión elegida}}">
           <span class="mark-emoji" id="mark-emoji" aria-hidden="true">🎢</span>
           <span class="mark-text" id="mark-text">Rollercoaster Bench</span>
         </h1>
-        <button type="button" class="tools-toggle" popovertarget="tools" aria-label="View options" data-tip="Filters, layout and shortcuts">
+        <button type="button" class="tools-toggle" popovertarget="tools" aria-label="{{View options|Opciones de vista}}" data-tip="{{Filters, layout and shortcuts|Filtros, diseño y atajos}}">
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 5h4m4 0h8M1 13h8m4 0h4"/><circle cx="7" cy="5" r="2"/><circle cx="11" cy="13" r="2"/></svg>
         </button>
+        <!-- language links -->
       </div>
-      <nav class="report-group" id="nav" aria-label="View">
-        <button type="button" class="report-btn" data-nav="single" data-icon="single" data-tip="One take"><span class="report-label">Single</span></button>
-        <button type="button" class="report-btn" data-nav="models" data-icon="stack" data-tip="Every model at this level"><span class="report-label">Models</span></button>
-        <button type="button" class="report-btn" data-nav="ladder" data-icon="steps" data-tip="One model across A, B, and C"><span class="report-label">ABC</span></button>
-        <button type="button" class="report-btn" data-nav="compare" data-icon="compare" data-tip="Compare takes side by side" aria-label="Compare"><span class="report-label">Compare</span></button>
+      <nav class="report-group" id="nav" aria-label="{{View|Vista}}">
+        <button type="button" class="report-btn" data-nav="single" data-icon="single" data-tip="{{One take|Una versión}}"><span class="report-label">{{Single|Una}}</span></button>
+        <button type="button" class="report-btn" data-nav="models" data-icon="stack" data-tip="{{Every model at this level|Todos los modelos en este nivel}}"><span class="report-label">{{Models|Modelos}}</span></button>
+        <button type="button" class="report-btn" data-nav="ladder" data-icon="steps" data-tip="{{One model across A, B, and C|Un modelo en los niveles A, B y C}}"><span class="report-label">ABC</span></button>
+        <button type="button" class="report-btn" data-nav="compare" data-icon="compare" data-tip="{{Compare takes side by side|Compará versiones lado a lado}}" aria-label="{{Compare|Comparar}}"><span class="report-label">{{Compare|Comparar}}</span></button>
       </nav>
       <div id="tools" popover="auto">
       <div class="view-tools">
         <div class="pick" id="filter-pick" data-keep-open="true">
-          <button type="button" class="pick-btn" aria-label="Filters" aria-haspopup="dialog" aria-expanded="false" aria-controls="filter-panel">
+          <button type="button" class="pick-btn" aria-label="{{Filters|Filtros}}" aria-haspopup="dialog" aria-expanded="false" aria-controls="filter-panel">
             <span class="pick-lead" data-icon="filter" aria-hidden="true"></span>
-            <span class="pick-label">Filters</span>
+            <span class="pick-label">{{Filters|Filtros}}</span>
             <span class="pick-count" hidden aria-hidden="true"></span>
             <span class="pick-caret" data-icon="chevron" aria-hidden="true"></span>
           </button>
@@ -1949,28 +1970,28 @@
               <ul class="menu-list" id="filter-prompt-list" role="listbox" aria-labelledby="filter-prompt-label" data-bind="prompt-version"></ul>
             </section>
             <section class="menu-group">
-              <p class="menu-label" id="filter-month-label">Month</p>
+              <p class="menu-label" id="filter-month-label">{{Month|Mes}}</p>
               <ul class="menu-list" id="filter-month-list" role="listbox" aria-labelledby="filter-month-label" data-bind="run-month"></ul>
             </section>
             <section class="menu-group" id="filter-run-group" hidden>
-              <p class="menu-label" id="filter-run-label">Run</p>
+              <p class="menu-label" id="filter-run-label">{{Run|Ejecución}}</p>
               <ul class="menu-list" id="filter-run-list" role="listbox" aria-labelledby="filter-run-label" data-bind="run-pick"></ul>
             </section>
           </div>
         </div>
         <div class="pick" id="view-pick" hidden>
-          <button type="button" class="pick-btn" data-name="Layout" aria-label="Layout" aria-haspopup="listbox" aria-expanded="false" aria-controls="view-arrange-list">
+          <button type="button" class="pick-btn" data-name="{{Layout|Diseño}}" aria-label="{{Layout|Diseño}}" aria-haspopup="listbox" aria-expanded="false" aria-controls="view-arrange-list">
             <span class="pick-lead" data-icon="ladder" aria-hidden="true"></span>
-            <span class="pick-label">Columns</span>
+            <span class="pick-label">{{Columns|Columnas}}</span>
             <span class="pick-caret" data-icon="chevron" aria-hidden="true"></span>
           </button>
           <select id="view-arrange" class="pick-native" hidden tabindex="-1" aria-hidden="true"></select>
           <ul class="pick-list" id="view-arrange-list" role="listbox" hidden></ul>
         </div>
         <div class="pick" id="fit-pick">
-          <button type="button" class="pick-btn" data-name="Fit" aria-label="Fit" aria-haspopup="listbox" aria-expanded="false" aria-controls="fit-list">
+          <button type="button" class="pick-btn" data-name="{{Fit|Ajustar}}" aria-label="{{Fit|Ajustar}}" aria-haspopup="listbox" aria-expanded="false" aria-controls="fit-list">
             <span class="pick-lead" data-icon="fill" aria-hidden="true"></span>
-            <span class="pick-label">Fill</span>
+            <span class="pick-label">{{Fill|Llenar}}</span>
             <span class="pick-caret" data-icon="chevron" aria-hidden="true"></span>
           </button>
           <select id="view-scale" class="pick-native" hidden tabindex="-1" aria-hidden="true"></select>
@@ -1979,7 +2000,7 @@
         <select id="prompt-version" class="pick-native" hidden tabindex="-1" aria-hidden="true"></select>
         <select id="run-month" class="pick-native" hidden tabindex="-1" aria-hidden="true"></select>
         <select id="run-pick" class="pick-native" hidden tabindex="-1" aria-hidden="true"></select>
-        <button type="button" class="keys-btn" id="keys-btn" data-tip="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">? Keyboard shortcuts</button>
+        <button type="button" class="keys-btn" id="keys-btn" data-tip="{{Keyboard shortcuts (?)|Atajos de teclado (?)}}" aria-label="{{Keyboard shortcuts|Atajos de teclado}}">{{? Keyboard shortcuts|? Atajos de teclado}}</button>
       </div>
         <a class="repo" href="https://github.com/gvastethecreator/rollercoaster-bench" target="_blank" rel="noopener noreferrer">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2C6.475 2 2 6.588 2 12.253c0 4.537 2.865 8.37 6.839 9.722.5.096.682-.222.682-.49 0-.242-.01-1.042-.014-1.89-2.782.62-3.369-1.36-3.369-1.36-.454-1.187-1.11-1.504-1.11-1.504-.908-.637.069-.624.069-.624 1.003.072 1.531 1.057 1.531 1.057.892 1.57 2.341 1.116 2.91.854.092-.665.35-1.116.636-1.372-2.22-.26-4.555-1.14-4.555-5.077 0-1.122.39-2.04 1.03-2.76-.104-.26-.447-1.302.097-2.714 0 0 .84-.276 2.75 1.052A9.3 9.3 0 0112 6.912a9.3 9.3 0 012.504.346c1.909-1.328 2.747-1.052 2.747-1.052.546 1.412.203 2.454.1 2.714.64.72 1.028 1.638 1.028 2.76 0 3.947-2.339 4.813-4.566 5.068.359.318.678.944.678 1.904 0 1.374-.012 2.482-.012 2.82 0 .27.18.586.688.487C19.138 20.62 22 16.788 22 12.253 22 6.588 17.522 2 12 2z"/></svg>
@@ -1996,46 +2017,46 @@
           <select id="experiments" class="pick-native" hidden tabindex="-1" aria-hidden="true"></select>
           <ul class="pick-list" id="experiments-list" role="listbox" hidden></ul>
         </div>
-        <div class="levels" role="group" aria-label="Prompt level">
-          <button type="button" data-level="A" aria-pressed="true"><span class="level-letter">A</span><span class="level-name">Raw</span></button>
-          <button type="button" data-level="B" aria-pressed="false"><span class="level-letter">B</span><span class="level-name">+Autonomy</span></button>
-          <button type="button" data-level="C" aria-pressed="false"><span class="level-letter">C</span><span class="level-name">+Showcase</span></button>
+        <div class="levels" role="group" aria-label="{{Prompt level|Nivel del prompt}}">
+          <button type="button" data-level="A" aria-pressed="true"><span class="level-letter">A</span><span class="level-name">{{Raw|Base}}</span></button>
+          <button type="button" data-level="B" aria-pressed="false"><span class="level-letter">B</span><span class="level-name">{{+Autonomy|+Autonomía}}</span></button>
+          <button type="button" data-level="C" aria-pressed="false"><span class="level-letter">C</span><span class="level-name">{{+Showcase|+Muestra}}</span></button>
         </div>
         <div class="models-toolbar" id="models-toolbar" hidden>
           <span class="models-count" id="models-count"></span>
-          <button type="button" class="models-toggle-btn" id="models-toggle-all" data-icon="check-all" title="Select all / Deselect all" aria-label="Select all or deselect all models">
-            <span class="models-toggle-text">All</span>
+          <button type="button" class="models-toggle-btn" id="models-toggle-all" data-icon="check-all" title="{{Select all / Deselect all|Marcar todos / Desmarcar todos}}" aria-label="{{Select all or deselect all models|Marcar o desmarcar todos los modelos}}">
+            <span class="models-toggle-text">{{All|Todos}}</span>
           </button>
         </div>
         <div class="models-search">
-          <input type="search" id="models-q" placeholder="Search models" aria-label="Search models" autocomplete="off" spellcheck="false">
+          <input type="search" id="models-q" placeholder="{{Search models|Buscar modelos}}" aria-label="{{Search models|Buscar modelos}}" autocomplete="off" spellcheck="false">
           <kbd aria-hidden="true">/</kbd>
         </div>
-        <select class="models-order" id="models-order" aria-label="Model order">
-          <option value="release">Newest releases</option>
-          <option value="provider">By provider</option>
+        <select class="models-order" id="models-order" aria-label="{{Model order|Orden de modelos}}">
+          <option value="release">{{Newest releases|Más recientes}}</option>
+          <option value="provider">{{By provider|Por proveedor}}</option>
         </select>
-        <div class="models" id="models" aria-label="Model"></div>
+        <div class="models" id="models" aria-label="{{Model|Modelo}}"></div>
       </div>
-      <button type="button" id="film-toggle" class="film-toggle" data-icon="compact" aria-pressed="false" aria-label="Compact sidebar">
-        <span class="film-text">Compact</span>
+      <button type="button" id="film-toggle" class="film-toggle" data-icon="compact" aria-pressed="false" aria-label="{{Compact sidebar|Contraer barra lateral}}">
+        <span class="film-text">{{Compact|Contraer}}</span>
       </button>
     </aside>
-    <main class="stage" id="stage" aria-label="Take" aria-busy="true">
+    <main class="stage" id="stage" aria-label="{{Take|Versión}}" aria-busy="true">
       <div class="stage-port">
         <div class="frames mode-single arrange-columns scale-fill" id="frames">
-          <p class="empty">Loading catalog…</p>
+          <p class="empty">{{Loading catalog…|Cargando catálogo…}}</p>
         </div>
         <div class="stage-loader" id="stage-loader" role="status" aria-live="polite">
           <div class="stage-loader-copy">
-            <p class="stage-loader-text" id="stage-loader-text">Loading</p>
+            <p class="stage-loader-text" id="stage-loader-text">{{Loading|Cargando}}</p>
             <p class="stage-loader-model" id="stage-loader-model" hidden></p>
           </div>
         </div>
       </div>
       <div class="stacks" id="stacks">
-        <aside id="stack-html" class="stack" aria-label="HTML source" hidden></aside>
-        <aside id="stack-receipt" class="stack" aria-label="Receipts" hidden></aside>
+        <aside id="stack-html" class="stack" aria-label="{{HTML source|Código HTML}}" hidden></aside>
+        <aside id="stack-receipt" class="stack" aria-label="{{Receipts|Registros}}" hidden></aside>
       </div>
     </main>
   </div>
@@ -2045,19 +2066,19 @@
   </div>
   <div id="tip" class="tip" role="tooltip" hidden></div>
   <dialog class="keys" id="keys" aria-labelledby="keys-title">
-    <h2 id="keys-title">Keyboard shortcuts</h2>
+    <h2 id="keys-title">{{Keyboard shortcuts|Atajos de teclado}}</h2>
     <dl>
-      <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Previous / next model (Single, ABC)</dd>
-      <dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>Level A / B / C</dd>
-      <dt><kbd>/</kbd></dt><dd>Search models</dd>
-      <dt><kbd>p</kbd></dt><dd>Copy prompt</dd>
-      <dt><kbd>h</kbd></dt><dd>HTML panel</dd>
-      <dt><kbd>r</kbd></dt><dd>Receipt panel</dd>
-      <dt><kbd>[</kbd></dt><dd>Compact sidebar</dd>
-      <dt><kbd>Esc</kbd></dt><dd>Close menu or panel</dd>
-      <dt><kbd>?</kbd></dt><dd>This list</dd>
+      <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>{{Previous / next model (Single, ABC)|Modelo anterior / siguiente (Una, ABC)}}</dd>
+      <dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>{{Level A / B / C|Nivel A / B / C}}</dd>
+      <dt><kbd>/</kbd></dt><dd>{{Search models|Buscar modelos}}</dd>
+      <dt><kbd>p</kbd></dt><dd>{{Copy prompt|Copiar prompt}}</dd>
+      <dt><kbd>h</kbd></dt><dd>{{HTML panel|Panel de HTML}}</dd>
+      <dt><kbd>r</kbd></dt><dd>{{Receipt panel|Panel del registro}}</dd>
+      <dt><kbd>[</kbd></dt><dd>{{Compact sidebar|Contraer barra lateral}}</dd>
+      <dt><kbd>Esc</kbd></dt><dd>{{Close menu or panel|Cerrar menú o panel}}</dd>
+      <dt><kbd>?</kbd></dt><dd>{{This list|Esta lista}}</dd>
     </dl>
-    <form method="dialog"><button type="button" class="keys-btn" style="width:auto;padding:0 12px" onclick="this.closest('dialog').close()">Close</button></form>
+    <form method="dialog"><button type="button" class="keys-btn" style="width:auto;padding:0 12px" onclick="this.closest('dialog').close()">{{Close|Cerrar}}</button></form>
   </dialog>
   <script type="module">
     import { animate, scrambleText, remove, cubicBezier, createLayout } from './vendor/anime.esm.min.js';
@@ -2079,7 +2100,7 @@
     } from './vendor/iframe-queue.mjs';
     import { readQuery, writeQuery } from './vendor/gallery-query.mjs';
     import { registerGalleryWebMcp } from './vendor/webmcp.mjs';
-    import { datesInMonth, formatMonth, formatRunInMonth, monthKey, monthsFromDates } from './vendor/run-month.mjs';
+    import { datesInMonth, formatMonth as monthLabel, formatRunInMonth, monthKey, monthsFromDates } from './vendor/run-month.mjs';
     import { findCell, maxPromptRevision, viewerModels } from './vendor/catalog.mjs';
     import { formatDateStamp } from './vendor/layout.mjs';
     import { DEFAULT_CONTRIBUTOR_GITHUB, resolveContributor } from './vendor/contributor.mjs';
@@ -2090,6 +2111,7 @@
     const sourceCache = new Map();
     const copiedTimers = new WeakMap();
     const filmDefault = () => window.matchMedia('(max-width: 900px)').matches;
+    const formatMonth = value => monthLabel(value, '{{en-US|es-AR}}');
     const parsedQuery = readQuery(location.search, { filmDefault: filmDefault() });
     let exploreFilm = filmDefault();
     const state = {
@@ -2363,7 +2385,7 @@
     }
     function experimentTitle() {
       const currentExp = CATALOG.experiments.find(e => e.id === state.experiment) || {};
-      return currentExp.title || state.experiment || 'Loading';
+      return currentExp.title || state.experiment || '{{Loading|Cargando}}';
     }
     function loaderCellFrom(cell) {
       return {
@@ -2710,7 +2732,7 @@
       claude: 'Anthropic', openai: 'OpenAI', gemini: 'Google', grok: 'xAI', cursor: 'Cursor', deepseek: 'DeepSeek',
       zai: 'Z.ai', kimi: 'Moonshot', qwen: 'Qwen', meta: 'Meta', hunyuan: 'Tencent', opencode: 'OpenCode', mistral: 'Mistral'
     };
-    const modelFamily = id => id.startsWith('ornith-') ? 'Ornith' : FAMILY[modelBrand(id)] || 'Other';
+    const modelFamily = id => id.startsWith('ornith-') ? 'Ornith' : FAMILY[modelBrand(id)] || '{{Other|Otros}}';
     const modelsOrder = document.getElementById('models-order');
     function compareModels(a, b) {
       return compareModelReleases(a.id, b.id);
@@ -2782,7 +2804,7 @@
       if (!modelId) return;
       if (modelShown(modelId)) {
         if (visibleModels().length <= 1) {
-          toast('Keep at least one model');
+          toast('{{Keep at least one model|Dejá al menos un modelo}}');
           return;
         }
         state.hiddenModels.add(modelId);
@@ -2843,7 +2865,7 @@
       }
       if (empty) {
         empty.hidden = !none;
-        empty.textContent = none ? 'No model matches “' + q + '”.' : '';
+        empty.textContent = none ? '{{No model matches “|No hay modelos que coincidan con “}}' + q + '”.' : '';
       }
     }
     function modelsListIds(root) {
@@ -2920,10 +2942,10 @@
       if (!btn) return;
       const allShown = gen.length > 0 && gen.every(m => modelShown(m.id));
       const toggleText = btn.querySelector('.models-toggle-text');
-      const nextText = allShown ? 'Only' : 'All';
+      const nextText = allShown ? '{{Only|Solo}}' : '{{All|Todos}}';
       if (toggleText) toggleText.textContent = nextText;
-      btn.title = allShown ? 'Deselect all except current' : 'Select all models';
-      btn.setAttribute('aria-label', allShown ? 'Deselect all except current' : 'Select all models');
+      btn.title = allShown ? '{{Deselect all except current|Dejar solo el modelo actual}}' : '{{Select all models|Marcar todos los modelos}}';
+      btn.setAttribute('aria-label', allShown ? '{{Deselect all except current|Dejar solo el modelo actual}}' : '{{Select all models|Marcar todos los modelos}}');
     }
     function applyFilmCompact() {
       const app = document.querySelector('.app');
@@ -2937,9 +2959,9 @@
       const name = compact ? 'expand' : 'compact';
       btn.dataset.icon = name;
       btn.setAttribute('aria-pressed', compact ? 'true' : 'false');
-      btn.setAttribute('aria-label', compact ? 'Expand sidebar' : 'Compact sidebar');
+      btn.setAttribute('aria-label', compact ? '{{Expand sidebar|Expandir barra lateral}}' : '{{Compact sidebar|Contraer barra lateral}}');
       const label = btn.querySelector('.film-text');
-      const nextLabel = compact ? 'Expand' : 'Compact';
+      const nextLabel = compact ? '{{Expand|Expandir}}' : '{{Compact|Contraer}}';
       if (label) scrambleTo(label, nextLabel, 'label');
       [...btn.children].filter(child => child.classList.contains('icon')).forEach(child => child.remove());
       btn.insertAdjacentHTML('afterbegin', icon(name));
@@ -2976,12 +2998,12 @@
     function fmtOutputTokens(cell) {
       const output = cell.glance?.outputTokens;
       if (Number.isFinite(output)) {
-        return { text: output.toLocaleString('en-US') + ' output tokens', tip: 'Output tokens measured by the harness' };
+        return { text: output.toLocaleString('{{en-US|es-AR}}') + '{{ output tokens| tokens de salida}}', tip: '{{Output tokens measured by the harness|Tokens de salida medidos por el entorno de ejecución}}' };
       }
       if (cell.src && Number.isFinite(cell.outputTokensApprox)) {
-        return { text: 'HTML ≈' + formatTokenCount(cell.outputTokensApprox) + ' tokens', tip: 'HTML size estimate (characters ÷ 4). Output tokens not captured.' };
+        return { text: 'HTML ≈' + formatTokenCount(cell.outputTokensApprox) + ' tokens', tip: '{{HTML size estimate (characters ÷ 4). Output tokens not captured.|Tamaño estimado del HTML (caracteres ÷ 4). No se registraron los tokens de salida.}}' };
       }
-      return { text: 'Output —', tip: 'Output tokens not captured' };
+      return { text: '{{Output —|Salida —}}', tip: '{{Output tokens not captured|No se registraron los tokens de salida}}' };
     }
     function compactDuration(ms) {
       return typeof ms === 'number' && Number.isFinite(ms) && ms >= 0 ? fmtDuration(ms) : '—';
@@ -3073,8 +3095,8 @@
     }
     function newBadge(modelId) {
       if (!isNewModel(modelId)) return '';
-      const label = 'New model released ' + modelReleaseDate(modelId);
-      return '<span class="new-badge" data-tip="' + label + '" aria-label="' + label + '">NEW</span>';
+      const label = '{{New model released |Modelo nuevo del }}' + modelReleaseDate(modelId);
+      return '<span class="new-badge" data-tip="' + label + '" aria-label="' + label + '">{{NEW|NUEVO}}</span>';
     }
     function compactModelCards() {
       return state.mode === 'models' && (state.arrange === 'grid' || state.arrange === 'columns');
@@ -3156,15 +3178,19 @@
         'procedural-biped': '🦿'
       })[id] || '';
     }
+    function statusText(status) {
+      const names = { complete: '{{complete|completa}}', passed: '{{passed|aprobada}}', failed: '{{failed|fallida}}', blocked: '{{blocked|bloqueada}}', unavailable: '{{unavailable|no disponible}}', missing: '{{missing|sin datos}}', untested: '{{untested|sin probar}}', 'not captured': '{{not captured|sin registrar}}' };
+      return names[status] || status;
+    }
     function playbackTip(result) {
-      return result === 'unknown' ? 'No playback test recorded for this HTML' : 'Recorded playback test ' + result;
+      return result === 'unknown' ? '{{No playback test recorded for this HTML|No se registró una prueba de reproducción para este HTML}}' : '{{Recorded playback test |Prueba de reproducción registrada: }}' + statusText(result);
     }
     function badge(status, tip) {
       const st = status || 'missing';
-      return '<span class="badge ' + esc(st) + '" data-tip="' + esc(tip || st) + '" aria-label="' + esc(tip || st) + '">' + icon(statusIcon(st)) + '<span class="badge-text">' + esc(st) + '</span></span>';
+      return '<span class="badge ' + esc(st) + '" data-tip="' + esc(tip || statusText(st)) + '" aria-label="' + esc(tip || statusText(st)) + '">' + icon(statusIcon(st)) + '<span class="badge-text">' + esc(statusText(st)) + '</span></span>';
     }
     function showcaseFixedBadge() {
-      return '<span class="badge showcase-fixed" data-tip="Fixed for showcase" aria-label="Fixed for showcase">' + icon('fix') + '<span class="badge-text">fixed</span></span>';
+      return '<span class="badge showcase-fixed" data-tip="{{Fixed for showcase|Corregido para la muestra}}" aria-label="{{Fixed for showcase|Corregido para la muestra}}">' + icon('fix') + '<span class="badge-text">{{fixed|corregido}}</span></span>';
     }
     function frameLoaderMarkup(cell) {
       const id = loaderIdentity(loaderCellFrom(cell));
@@ -3176,23 +3202,23 @@
         + '</span></div>';
     }
     const PROMPT_LEVELS = ['A', 'B', 'C'];
-    const LEVEL_NAMES = { A: 'Raw', B: '+Autonomy', C: '+Showcase' };
+    const LEVEL_NAMES = { A: '{{Raw|Base}}', B: '{{+Autonomy|+Autonomía}}', C: '{{+Showcase|+Muestra}}' };
     // Single is the boot view; the brand mark returns to the selected take.
     const VIEW_MODES = [
-      { value: 'single', label: 'Single', icon: 'single' },
-      { value: 'models', label: 'Models', icon: 'stack' },
+      { value: 'single', label: '{{Single|Una}}', icon: 'single' },
+      { value: 'models', label: '{{Models|Modelos}}', icon: 'stack' },
       { value: 'ladder', label: 'ABC', icon: 'steps' },
-      { value: 'compare', label: 'Compare', icon: 'compare' },
+      { value: 'compare', label: '{{Compare|Comparar}}', icon: 'compare' },
     ];
     const FRAME_MODES = VIEW_MODES.map(m => m.value);
     const VIEW_LAYOUTS = [
-      { value: 'columns', label: 'Columns', icon: 'ladder' },
-      { value: 'grid', label: 'Grid', icon: 'models' },
-      { value: 'rows', label: 'Rows', icon: 'rows' },
+      { value: 'columns', label: '{{Columns|Columnas}}', icon: 'ladder' },
+      { value: 'grid', label: '{{Grid|Grilla}}', icon: 'models' },
+      { value: 'rows', label: '{{Rows|Filas}}', icon: 'rows' },
     ];
     const VIEW_SCALES = [
-      { value: 'fill', label: 'Fill', icon: 'fill' },
-      { value: 'fit', label: 'Fit', icon: 'fit' },
+      { value: 'fill', label: '{{Fill|Llenar}}', icon: 'fill' },
+      { value: 'fit', label: '{{Fit|Ajustar}}', icon: 'fit' },
     ];
     function stackKey(model, level, experiment = state.experiment) {
       return [model, level, experiment].join('::');
@@ -3312,18 +3338,18 @@
       const keyAttr = ' data-model="' + esc(model) + '" data-level="' + esc(level) + '" data-stack="' + esc(key) + '"';
       const fullBtn = state.mode === 'single'
         ? ''
-        : '<button type="button" class="frame-act" data-act="full"' + keyAttr + ' data-icon="full" data-tip="Open full size" aria-label="Open full size"' + (cell && cell.src ? '' : ' disabled') + '>'
-          + '<span class="label">Full size</span></button>';
+        : '<button type="button" class="frame-act" data-act="full"' + keyAttr + ' data-icon="full" data-tip="{{Open full size|Abrir en tamaño completo}}" aria-label="{{Open full size|Abrir en tamaño completo}}"' + (cell && cell.src ? '' : ' disabled') + '>'
+          + '<span class="label">{{Full size|Tamaño completo}}</span></button>';
       return '<div class="frame-tools">'
         + fullBtn
-        + '<button type="button" class="frame-act" data-act="reload"' + keyAttr + ' data-icon="reload" data-tip="Reload" aria-label="Reload"' + (cell && cell.src ? '' : ' disabled') + '>'
-        + '<span class="label">Reload</span></button>'
-        + '<button type="button" class="frame-act" data-act="prompt"' + keyAttr + ' data-icon="copy" data-tip="Copy prompt" aria-label="Copy prompt"' + (prompt ? '' : ' disabled') + '>'
-        + '<span class="label">Copy prompt</span></button>'
+        + '<button type="button" class="frame-act" data-act="reload"' + keyAttr + ' data-icon="reload" data-tip="{{Reload|Recargar}}" aria-label="{{Reload|Recargar}}"' + (cell && cell.src ? '' : ' disabled') + '>'
+        + '<span class="label">{{Reload|Recargar}}</span></button>'
+        + '<button type="button" class="frame-act" data-act="prompt"' + keyAttr + ' data-icon="copy" data-tip="{{Copy prompt|Copiar prompt}}" aria-label="{{Copy prompt|Copiar prompt}}"' + (prompt ? '' : ' disabled') + '>'
+        + '<span class="label">{{Copy prompt|Copiar prompt}}</span></button>'
         + '<button type="button" class="frame-act' + (htmlOn ? ' active' : '') + '" data-act="html"' + keyAttr + ' data-icon="html" data-tip="HTML" aria-label="HTML" aria-pressed="' + (htmlOn ? 'true' : 'false') + '"' + (cell && cell.src ? '' : ' disabled') + '>'
         + '<span class="label">HTML</span></button>'
-        + '<button type="button" class="frame-act' + (recOn ? ' active' : '') + '" data-act="receipt"' + keyAttr + ' data-icon="receipt" data-tip="Receipt" aria-label="Receipt" aria-pressed="' + (recOn ? 'true' : 'false') + '"' + (hasReceipt(cell) ? '' : ' disabled') + '>'
-        + '<span class="label">Receipt</span></button>'
+        + '<button type="button" class="frame-act' + (recOn ? ' active' : '') + '" data-act="receipt"' + keyAttr + ' data-icon="receipt" data-tip="{{Receipt|Registro}}" aria-label="{{Receipt|Registro}}" aria-pressed="' + (recOn ? 'true' : 'false') + '"' + (hasReceipt(cell) ? '' : ' disabled') + '>'
+        + '<span class="label">{{Receipt|Registro}}</span></button>'
         + '</div>';
     }
     function harnessMarkup(name) {
@@ -3332,7 +3358,7 @@
       const brand = known ? harnessBrand(s) : '';
       const mark = brand ? brandIcon(brand) : icon('cli');
       const label = known ? s : '—';
-      const tip = known ? s : 'Harness not captured';
+      const tip = known ? s : '{{Harness not captured|No se registró el entorno}}';
       return '<span class="stat stat-harness" data-tip="' + esc(tip) + '" aria-label="' + esc(tip) + '">' + mark + '<span class="stat-text">' + esc(label) + '</span></span>';
     }
     // Tier, available levels, and the new badge for the take on stage.
@@ -3340,7 +3366,7 @@
       if (!cell || !cell.model) return '';
       const model = viewerId(cell);
       const have = PROMPT_LEVELS.filter(level => isPlayable(cell.experiment, model, level));
-      const levelsTip = 'Takes at level ' + have.join(', ');
+      const levelsTip = '{{Takes at level |Versiones en el nivel }}' + have.join(', ');
       return '<span class="stat stat-levels" data-tip="' + esc(levelsTip) + '" aria-label="' + esc(levelsTip) + '">' + PROMPT_LEVELS.map(level => '<b class="' + (have.includes(level) ? 'on' : '') + '" aria-hidden="true">' + level + '</b>').join('') + '</span>'
         + newBadge(model);
     }
@@ -3349,17 +3375,17 @@
       const dur = rec ? compactDuration(rec.durationMs) : '—';
       const tok = fmtOutputTokens(cell);
       const stats = '<footer class="frame-status">'
-        + '<span class="stat" data-tip="Generation duration" aria-label="Generation duration ' + esc(dur) + '">' + icon('clock') + '<span class="stat-kicker">Duration</span><span class="stat-text">' + esc(dur) + '</span></span>'
+        + '<span class="stat" data-tip="{{Generation duration|Tiempo de generación}}" aria-label="{{Generation duration |Tiempo de generación }}' + esc(dur) + '">' + icon('clock') + '<span class="stat-kicker">{{Duration|Duración}}</span><span class="stat-text">' + esc(dur) + '</span></span>'
         + '<span class="stat" data-tip="' + esc(tok.tip) + '" aria-label="' + esc(tok.tip) + ' ' + esc(tok.text) + '">' + icon('tokens') + '<span class="stat-text">' + esc(tok.text) + '</span></span>';
       const playback = cell.glance?.playback || 'unknown';
       const tip = esc(playbackTip(playback));
       const result = '<span class="stat stat-playback ' + esc(playback) + '" data-tip="' + tip + '" aria-label="' + tip + '">'
-        + (playback === 'unknown' ? 'Untested' : 'Test ' + esc(playback)) + '</span>';
+        + (playback === 'unknown' ? '{{Untested|Sin probar}}' : '{{Test |Prueba: }}' + esc(statusText(playback))) + '</span>';
       if (state.mode === 'compare') return stats + result + '</footer>';
       const who = resolveContributor(rec && rec.contributor, DEFAULT_CONTRIBUTOR_GITHUB);
       const credit = who.avatarUrl
-        ? '<a class="stat stat-who" href="https://github.com/' + esc(who.github) + '" data-tip="@' + esc(who.github) + '" aria-label="Contributor @' + esc(who.github) + '"><img src="' + esc(who.avatarUrl) + '" alt="" width="16" height="16"><span class="stat-text">@' + esc(who.github) + '</span></a>'
-        : '<span class="stat stat-who">' + esc(who.github) + '</span>';
+        ? '<a class="stat stat-who" href="https://github.com/' + esc(who.github) + '" data-tip="@' + esc(who.github) + '" aria-label="{{Contributor @|Aporte de @}}' + esc(who.github) + '"><img src="' + esc(who.avatarUrl) + '" alt="" width="16" height="16"><span class="stat-text">@' + esc(who.github) + '</span></a>'
+        : '<span class="stat stat-who">' + esc(who.github === 'contributor' ? '{{contributor|colaborador}}' : who.github) + '</span>';
       return stats + (state.mode === 'single' && playback === 'failed' ? result : '') + takeFacts(cell)
         + credit
         + harnessMarkup(rec && rec.harness)
@@ -3404,9 +3430,9 @@
     }
     function compareLevels(level, index) {
       const all = index == null;
-      const label = all ? 'Prompt level for all views' : 'Prompt level for view ' + (index + 1);
+      const label = all ? '{{Prompt level for all views|Nivel del prompt para todas las vistas}}' : '{{Prompt level for view |Nivel del prompt para la vista }}' + (index + 1);
       return '<div class="compare-level-pills" role="group" aria-label="' + label + '">'
-        + (all ? '<span>All views</span>' : '')
+        + (all ? '<span>{{All views|Todas las vistas}}</span>' : '')
         + PROMPT_LEVELS.map(l => '<button type="button" class="compare-level-pill' + (l === level ? ' active' : '')
           + '" aria-pressed="' + (l === level) + '"' + (all ? '' : ' data-slot-index="' + index + '"')
           + ' data-level="' + l + '">' + l + '</button>').join('') + '</div>';
@@ -3414,10 +3440,10 @@
     function compareGlobalBar(specs) {
       return '<div class="compare-global-tools">'
         + compareLevels(sharedLevel())
-        + '<button type="button" class="compare-count-btn" data-reload-all data-icon="reload"' + (specs.some(s => s.cell?.src) ? '' : ' disabled') + '>Reload all</button>'
-        + '<div class="compare-count-toggle" role="group" aria-label="Number of views">'
+        + '<button type="button" class="compare-count-btn" data-reload-all data-icon="reload"' + (specs.some(s => s.cell?.src) ? '' : ' disabled') + '>{{Reload all|Recargar todo}}</button>'
+        + '<div class="compare-count-toggle" role="group" aria-label="{{Number of views|Cantidad de vistas}}">'
         + [2, 3].map(count => '<button type="button" class="compare-count-btn' + (count === state.compareCount ? ' active' : '')
-          + '" aria-pressed="' + (count === state.compareCount) + '" data-compare-count="' + count + '">' + count + ' views</button>').join('')
+          + '" aria-pressed="' + (count === state.compareCount) + '" data-compare-count="' + count + '">' + count + '{{ views| vistas}}</button>').join('')
         + '</div></div>';
     }
     function frameMarkup(title, cell, extra) {
@@ -3439,9 +3465,9 @@
 
         const slotBar = '<div class="compare-bar">'
           + '<div class="compare-slot-selectors">'
-          + '<select class="compare-select compare-select-model" data-slot-index="' + slotIdx + '" aria-label="Model for view ' + (slotIdx + 1) + '">' + modelsOpts + '</select>'
+          + '<select class="compare-select compare-select-model" data-slot-index="' + slotIdx + '" aria-label="{{Model for view |Modelo de la vista }}' + (slotIdx + 1) + '">' + modelsOpts + '</select>'
           + newBadge(currentMod)
-          + ((CATALOG.experiments || []).length > 1 ? '<select class="compare-select compare-select-bench" data-slot-index="' + slotIdx + '" aria-label="Benchmark for view ' + (slotIdx + 1) + '">' + expOpts + '</select>' : '')
+          + ((CATALOG.experiments || []).length > 1 ? '<select class="compare-select compare-select-bench" data-slot-index="' + slotIdx + '" aria-label="{{Benchmark for view |Benchmark de la vista }}' + (slotIdx + 1) + '">' + expOpts + '</select>' : '')
           + compareLevels(currentLvl, slotIdx)
           + '</div>'
           + frameTools(cell, currentMod, currentLvl, currentExp)
@@ -3449,8 +3475,8 @@
 
         const body = !cell || !cell.src
           ? (() => {
-              const prompt = promptTextFor(cell) ? esc(promptTextFor(cell)) : 'No prompt on file for this cell.';
-              return '<div class="unshot"><p class="kicker">' + icon('play') + ' Take not landed</p><p class="script">' + prompt + '</p></div>';
+              const prompt = promptTextFor(cell) ? esc(promptTextFor(cell)) : '{{No prompt on file for this cell.|No hay un prompt guardado para esta prueba.}}';
+              return '<div class="unshot"><p class="kicker">' + icon('play') + '{{ Take not landed| Versión pendiente}}</p><p class="script">' + prompt + '</p></div>';
             })()
           : '<div class="port">' + frameLoaderMarkup(cell) + '<iframe data-src="' + esc(cell.src) + '" title="' + esc(currentMod) + '"></iframe></div>';
         const status = cell ? frameStatus(cell) : '';
@@ -3465,8 +3491,8 @@
       const modelAttr = model ? ' data-model="' + esc(model) + '"' : '';
       const compact = compactModelCards();
       const brand = state.mode === 'models' || state.mode === 'ladder' ? brandIcon(modelBrand(model)) : '';
-      const promptRaw = promptTextFor(cell) || 'No prompt on file for this cell.';
-      const promptLine = promptTextFor(cell) ? oneLine(promptTextFor(cell)) : 'No prompt on file for this cell.';
+      const promptRaw = promptTextFor(cell) || '{{No prompt on file for this cell.|No hay un prompt guardado para esta prueba.}}';
+      const promptLine = promptTextFor(cell) ? oneLine(promptTextFor(cell)) : '{{No prompt on file for this cell.|No hay un prompt guardado para esta prueba.}}';
       const promptBlock = '<p class="frame-prompt" title="' + esc(promptRaw) + '">' + esc(promptLine) + '</p>';
       const tagText = state.mode === 'ladder' && model ? model + ' · ' + title : title;
       const tag = '<div class="tag">' + brand + '<span class="tag-title">' + esc(tagText) + '</span>'
@@ -3479,19 +3505,19 @@
       const poster = state.mode === 'models' && cell && cell.src;
       const body = !cell || !cell.src
         ? (() => {
-            const prompt = promptTextFor(cell) ? esc(promptTextFor(cell)) : 'No prompt on file for this cell.';
+            const prompt = promptTextFor(cell) ? esc(promptTextFor(cell)) : '{{No prompt on file for this cell.|No hay un prompt guardado para esta prueba.}}';
             const limits = cell && ((cell.glance && cell.glance.limitations) || (cell.receipt && cell.receipt.limitations));
             const why = limits && limits.length
               ? esc(limits.join(' '))
-              : 'This take has no playable HTML.';
+              : '{{This take has no playable HTML.|Esta versión no tiene HTML para reproducir.}}';
             if (state.mode === 'single' && !(limits && limits.length)) {
               const have = PROMPT_LEVELS.filter(l => isPlayable(state.experiment, model, l));
-              return '<div class="unshot"><p class="kicker">' + icon('play') + ' No take at level ' + esc(level) + '</p>'
-                + '<p class="script">' + esc(model) + (have.length ? ' has takes at ' + have.join(', ') + '.' : ' has no playable take.') + '</p>'
-                + (have.length ? '<div class="unshot-actions">' + have.map(l => '<button type="button" class="bench-card-btn" data-jump-level="' + l + '">Open ' + l + ' · ' + LEVEL_NAMES[l] + '</button>').join('') + '</div>' : '')
+              return '<div class="unshot"><p class="kicker">' + icon('play') + '{{ No take at level | No hay una versión en el nivel }}' + esc(level) + '</p>'
+                + '<p class="script">' + esc(model) + (have.length ? '{{ has takes at | tiene versiones en }}' + have.join(', ') + '.' : '{{ has no playable take.| no tiene versiones para reproducir.}}') + '</p>'
+                + (have.length ? '<div class="unshot-actions">' + have.map(l => '<button type="button" class="bench-card-btn" data-jump-level="' + l + '">{{Open |Abrir }}' + l + ' · ' + LEVEL_NAMES[l] + '</button>').join('') + '</div>' : '')
                 + '</div>';
             }
-            return '<div class="unshot"><p class="kicker">' + icon('play') + ' Take not landed</p><p class="script">' + prompt + '</p><p class="why">' + why + '</p></div>';
+            return '<div class="unshot"><p class="kicker">' + icon('play') + '{{ Take not landed| Versión pendiente}}</p><p class="script">' + prompt + '</p><p class="why">' + why + '</p></div>';
           })()
         : poster
           ? '<div class="port port-poster"><img class="take-thumb" alt="" decoding="async" loading="lazy" src="' + esc(thumbSrcFromTake(cell.src)) + '"></div>'
@@ -3544,11 +3570,11 @@
       }));
     }
     function receiptMarkup(cell) {
-      if (!cell) return '<p class="empty">No cell selected.</p>';
+      if (!cell) return '<p class="empty">{{No cell selected.|No elegiste una prueba.}}</p>';
       const receipt = cell.receipt;
       if (!receipt) {
-        if (cell.receiptSrc) return '<p class="empty">Loading receipt</p>';
-        return '<p class="empty">No receipt.json for this cell.</p>';
+        if (cell.receiptSrc) return '<p class="empty">{{Loading receipt|Cargando registro}}</p>';
+        return '<p class="empty">{{No receipt.json for this cell.|Esta prueba no tiene un archivo receipt.json.}}</p>';
       }
       const iso = receipt.isolation || {};
       const hashes = receipt.outputHashes || {};
@@ -3557,26 +3583,26 @@
       const whoHtml = who.avatarUrl
         ? '<span class="who"><img src="' + esc(who.avatarUrl) + '" alt="" width="22" height="22">'
           + '<a href="https://github.com/' + esc(who.github) + '">@' + esc(who.github) + '</a></span>'
-        : esc(who.github);
+        : esc(who.github === 'contributor' ? '{{contributor|colaborador}}' : who.github);
       const row = (label, value, html) => '<dt>' + label + '</dt><dd>' + (html ? value : esc(fmt(value))) + '</dd>';
       const tokens = fmtOutputTokens(cell);
       const playback = cell.glance?.playback || 'unknown';
       const dl = [
-        row('Playback test', badge(playback === 'unknown' ? 'untested' : playback, playbackTip(playback)), true),
-        row('Effort', receipt.reasoning || cell.thinking || 'not captured'),
-        row('Output tokens', Number.isFinite(cell.glance?.outputTokens) ? cell.glance.outputTokens.toLocaleString('en-US') : 'not captured'),
+        row('{{Playback test|Prueba de reproducción}}', badge(playback === 'unknown' ? 'untested' : playback, playbackTip(playback)), true),
+        row('{{Effort|Esfuerzo}}', receipt.reasoning || cell.thinking || '{{not captured|sin registrar}}'),
+        row('{{Output tokens|Tokens de salida}}', Number.isFinite(cell.glance?.outputTokens) ? cell.glance.outputTokens.toLocaleString('{{en-US|es-AR}}') : '{{not captured|sin registrar}}'),
         !Number.isFinite(cell.glance?.outputTokens) && cell.src && Number.isFinite(cell.outputTokensApprox)
-          ? row('HTML estimate', tokens.text + ' (chars ÷ 4)') : '',
-        row('Contributor', whoHtml, true),
-        row('Requested', receipt.requestedModel),
-        row('Effective', receipt.effectiveModel),
-        row('Harness', receipt.harness),
-        row('Adapter', receipt.adapter),
-        row('Started', fmtWhen(receipt.startedAt)),
-        row('Completed', fmtWhen(receipt.completedAt)),
-        row('Isolation', iso.adapter || iso.capability),
-        row('Output hash', shortHash(hash)),
-        row('Harness tokens', fmtTokens(receipt.tokenUsage))
+          ? row('{{HTML estimate|HTML estimado}}', tokens.text + '{{ (chars ÷ 4)| (caracteres ÷ 4)}}') : '',
+        row('{{Contributor|Aporte de}}', whoHtml, true),
+        row('{{Requested|Modelo pedido}}', receipt.requestedModel),
+        row('{{Effective|Modelo usado}}', receipt.effectiveModel),
+        row('{{Harness|Entorno}}', receipt.harness),
+        row('{{Adapter|Adaptador}}', receipt.adapter),
+        row('{{Started|Inicio}}', fmtWhen(receipt.startedAt)),
+        row('{{Completed|Fin}}', fmtWhen(receipt.completedAt)),
+        row('{{Isolation|Aislamiento}}', iso.adapter || iso.capability),
+        row('{{Output hash|Hash de salida}}', shortHash(hash)),
+        row('{{Harness tokens|Tokens del entorno}}', fmtTokens(receipt.tokenUsage))
       ].join('');
       const limits = (receipt.limitations || []).filter(Boolean);
       const errors = (receipt.errors || []).filter(Boolean);
@@ -3584,10 +3610,10 @@
       if (limits.length) flags += limits.map(item => '<p>' + esc(item) + '</p>').join('');
       if (errors.length) flags += errors.map(item => '<p>' + esc(item) + '</p>').join('');
       return '<section class="notes">'
-        + '<div class="glance">Generation ' + badge(receipt.status) + (receipt.showcaseFixed ? showcaseFixedBadge() : '') + '<span class="dur">' + esc(fmtDuration(receipt.durationMs)) + '</span></div>'
+        + '<div class="glance">{{Generation |Generación }}' + badge(receipt.status) + (receipt.showcaseFixed ? showcaseFixedBadge() : '') + '<span class="dur">' + esc(fmtDuration(receipt.durationMs)) + '</span></div>'
         + '<dl class="kv">' + dl + '</dl>'
         + (flags ? '<div class="flags">' + flags + '</div>' : '')
-        + '<details class="raw"><summary>Raw receipt</summary><pre>' + esc(JSON.stringify(receipt, null, 2)) + '</pre></details></section>';
+        + '<details class="raw"><summary>{{Raw receipt|Registro original}}</summary><pre>' + esc(JSON.stringify(receipt, null, 2)) + '</pre></details></section>';
     }
     let openPick = null;
     function pickSurface(pick) {
@@ -3719,15 +3745,15 @@
       if (state.month) bits.push(formatMonth(state.month));
       if (state.date) bits.push(formatRunInMonth(state.date));
       const active = (state.month ? 1 : 0) + (state.date ? 1 : 0);
-      if (label) scrambleTo(label, 'Filters', 'label');
+      if (label) scrambleTo(label, '{{Filters|Filtros}}', 'label');
       if (countEl) {
         countEl.hidden = !active;
         countEl.textContent = active ? String(active) : '';
       }
       if (btn) {
         btn.disabled = false;
-        btn.setAttribute('aria-label', bits.length ? 'Filters · ' + bits.join(' · ') : 'Filters');
-        btn.dataset.tip = bits.length ? bits.join(' · ') : 'All months and runs';
+        btn.setAttribute('aria-label', bits.length ? '{{Filters · |Filtros · }}' + bits.join(' · ') : '{{Filters|Filtros}}');
+        btn.dataset.tip = bits.length ? bits.join(' · ') : '{{All months and runs|Todos los meses y ejecuciones}}';
       }
     }
     function syncPick(select) {
@@ -3778,12 +3804,12 @@
     }
     function markCopied(btn) {
       const label = btn.querySelector('.label');
-      const original = btn.dataset.restoreLabel || (label && (label.dataset.plain || label.textContent)) || 'Copy';
+      const original = btn.dataset.restoreLabel || (label && (label.dataset.plain || label.textContent)) || '{{Copy|Copiar}}';
       btn.dataset.restoreLabel = original;
       btn.classList.add('copied');
-      if (label) scrambleTo(label, 'Copied', 'label');
-      btn.setAttribute('aria-label', 'Copied');
-      btn.setAttribute('data-tip', 'Copied');
+      if (label) scrambleTo(label, '{{Copied|Copiado}}', 'label');
+      btn.setAttribute('aria-label', '{{Copied|Copiado}}');
+      btn.setAttribute('data-tip', '{{Copied|Copiado}}');
       const existing = btn.querySelector('.icon');
       if (existing) existing.outerHTML = icon('ok');
       clearTimeout(copiedTimers.get(btn));
@@ -3822,7 +3848,7 @@
       if (ok) {
         if (btn) markCopied(btn);
         toast(message);
-      } else toast('Could not copy');
+      } else toast('{{Could not copy|No se pudo copiar}}');
     }
     function stackLabel(key) {
       const { model, level } = parseStackKey(key);
@@ -3831,20 +3857,20 @@
     function htmlPanelMarkup(key) {
       return '<section class="panel" data-kind="html" data-stack="' + esc(key) + '">'
         + '<header class="drawer-head"><h2></h2>'
-        + '<button type="button" class="panel-copy" data-icon="copy" data-tip="Copy" aria-label="Copy"><span class="label">Copy</span></button>'
-        + '<button type="button" class="icon-only panel-close" data-icon="close" data-tip="Close HTML" aria-label="Close HTML"></button></header>'
-        + '<div class="source-port"><div class="source-loader" hidden role="status"><p class="frame-loader-text">Loading</p></div>'
+        + '<button type="button" class="panel-copy" data-icon="copy" data-tip="{{Copy|Copiar}}" aria-label="{{Copy|Copiar}}"><span class="label">{{Copy|Copiar}}</span></button>'
+        + '<button type="button" class="icon-only panel-close" data-icon="close" data-tip="{{Close HTML|Cerrar HTML}}" aria-label="{{Close HTML|Cerrar HTML}}"></button></header>'
+        + '<div class="source-port"><div class="source-loader" hidden role="status"><p class="frame-loader-text">{{Loading|Cargando}}</p></div>'
         + '<pre class="source"><code></code></pre></div></section>';
     }
     function receiptPanelMarkup(key) {
       return '<section class="panel" data-kind="receipt" data-stack="' + esc(key) + '">'
         + '<header class="drawer-head"><h2></h2>'
-        + '<button type="button" class="icon-only panel-close" data-icon="close" data-tip="Close receipt" aria-label="Close receipt"></button></header>'
+        + '<button type="button" class="icon-only panel-close" data-icon="close" data-tip="{{Close receipt|Cerrar registro}}" aria-label="{{Close receipt|Cerrar registro}}"></button></header>'
         + '<div class="drawer-body">' + receiptMarkup(cellForKey(key)) + '</div></section>';
     }
     function paintStackHeading(panel, kind, key) {
       if (!panel) return;
-      scrambleTo(panel.querySelector('h2'), stackHeading(kind, stackLabel(key)), 'label');
+      scrambleTo(panel.querySelector('h2'), stackHeading(kind, stackLabel(key)).replace(/^Receipt/, '{{Receipt|Registro}}'), 'label');
     }
     async function loadReceiptIntoPanel(panel, cell) {
       const body = panel.querySelector('.drawer-body');
@@ -3855,10 +3881,10 @@
         return;
       }
       if (!cell || !cell.receiptSrc) {
-        body.innerHTML = '<p class="empty">No receipt.json for this cell.</p>';
+        body.innerHTML = '<p class="empty">{{No receipt.json for this cell.|Esta prueba no tiene un archivo receipt.json.}}</p>';
         return;
       }
-      body.innerHTML = '<p class="empty">Loading receipt</p>';
+      body.innerHTML = '<p class="empty">{{Loading receipt|Cargando registro}}</p>';
       try {
         const res = await fetch(cell.receiptSrc);
         if (!res.ok) throw new Error(String(res.status));
@@ -3868,7 +3894,7 @@
         paintIcons(body);
       } catch (err) {
         if (!panel.isConnected) return;
-        body.innerHTML = '<p class="empty">Unable to load receipt. Try Reload or open the receipt file.</p>';
+        body.innerHTML = '<p class="empty">{{Unable to load receipt. Try Reload or open the receipt file.|No se pudo cargar el registro. Recargá o abrí el archivo.}}</p>';
       }
     }
     function bindReceiptPanel(panel, key) {
@@ -4045,14 +4071,14 @@
       if (copyBtn && copyBtn.classList.contains('copied')) {
         copyBtn.classList.remove('copied');
         const label = copyBtn.querySelector('.label');
-        if (label) scrambleTo(label, 'Copy', 'label');
-        copyBtn.setAttribute('aria-label', 'Copy');
-        copyBtn.setAttribute('data-tip', 'Copy');
+        if (label) scrambleTo(label, '{{Copy|Copiar}}', 'label');
+        copyBtn.setAttribute('aria-label', '{{Copy|Copiar}}');
+        copyBtn.setAttribute('data-tip', '{{Copy|Copiar}}');
         const iconEl = copyBtn.querySelector('.icon');
         if (iconEl) iconEl.outerHTML = icon('copy');
       }
       if (!src) {
-        if (code) code.textContent = 'No HTML for this take.';
+        if (code) code.textContent = '{{No HTML for this take.|Esta versión no tiene HTML.}}';
         if (copyBtn) copyBtn.disabled = true;
         panel.dataset.raw = '';
         stop();
@@ -4070,10 +4096,10 @@
       if (loader) {
         loader.hidden = false;
         const loading = loader.querySelector('.frame-loader-text');
-        if (loading && loading.dataset.plain !== 'Loading') {
+        if (loading && loading.dataset.plain !== '{{Loading|Cargando}}') {
           loading.textContent = '';
           delete loading.dataset.plain;
-          scrambleTo(loading, 'Loading', 'label');
+          scrambleTo(loading, '{{Loading|Cargando}}', 'label');
         }
       }
       panel.setAttribute('aria-busy', 'true');
@@ -4089,13 +4115,14 @@
       } catch (err) {
         if (stale()) return;
         panel.dataset.raw = '';
-        if (code) code.textContent = 'Could not load source.';
+        if (code) code.textContent = '{{Could not load source.|No se pudo cargar el código.}}';
       }
       stop();
     }
     function syncUrl() {
       const qs = writeQuery(state, { filmDefault: filmDefault() });
-      history.replaceState(null, '', qs ? '?' + qs : location.pathname);
+      history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
+      for (const link of document.querySelectorAll('.site-language a')) link.search = location.search;
     }
     function renderNav() {
       const currentExp = CATALOG.experiments.find(e => e.id === state.experiment) || {};
@@ -4131,7 +4158,7 @@
         else b.removeAttribute('aria-current');
         const name = b.querySelector('.level-name');
         const takes = levelRunCount(state.experiment, b.dataset.level);
-        const label = 'Level ' + b.dataset.level + ' · ' + (name ? name.textContent : '') + ' · ' + takes + ' takes';
+        const label = '{{Level |Nivel }}' + b.dataset.level + ' · ' + (name ? name.textContent : '') + ' · ' + takes + '{{ takes| versiones}}';
         b.setAttribute('aria-label', label);
         b.dataset.tip = label;
       });
@@ -4160,7 +4187,7 @@
       const scopedDates = state.month ? datesInMonth(dates, state.month) : dates;
       setOptions(
         document.getElementById('run-month'),
-        [{ value: '', label: 'All' }].concat(months.map(m => ({ value: m, label: formatMonth(m) }))),
+        [{ value: '', label: '{{All|Todos}}' }].concat(months.map(m => ({ value: m, label: formatMonth(m) }))),
         state.month
       );
       const runWrap = document.getElementById('filter-run-group');
@@ -4169,7 +4196,7 @@
         runWrap.hidden = false;
         setOptions(
           runPick,
-          [{ value: '', label: 'All' }].concat(scopedDates.map(d => ({
+          [{ value: '', label: '{{All|Todos}}' }].concat(scopedDates.map(d => ({
             value: d,
             label: state.month ? formatRunInMonth(d) : formatMonth(monthKey(d)) + ' · ' + formatRunInMonth(d)
           }))),
@@ -4225,7 +4252,7 @@
         if (state.mode === 'compare') {
           frames.innerHTML = compareGlobalBar(specs) + specs.map(s => frameMarkup(s.title, s.cell, s)).join('');
         } else {
-          frames.innerHTML = specs.map(s => frameMarkup(s.title, s.cell)).join('') || '<p class="empty">No takes for this filter.</p>';
+          frames.innerHTML = specs.map(s => frameMarkup(s.title, s.cell)).join('') || '<p class="empty">{{No takes for this filter.|No hay versiones para este filtro.}}</p>';
         }
         frameKeys = keys;
       }
@@ -4497,10 +4524,10 @@
         if (allShown) {
           const keep = state.model || gen[0].id;
           state.hiddenModels = new Set(gen.map(m => m.id).filter(id => id !== keep));
-          toast('Kept single model');
+          toast('{{Kept single model|Quedó un solo modelo}}');
         } else {
           state.hiddenModels.clear();
-          toast('Selected all models');
+          toast('{{Selected all models|Todos los modelos seleccionados}}');
         }
         syncModelsList();
         render();
@@ -4524,7 +4551,7 @@
     document.getElementById('models').addEventListener('click', e => {
       const b = e.target.closest('[data-model]'); if (!b) return;
       if (state.mode === 'models' && !modelPlayable(b.dataset.model)) {
-        toast('No take at level ' + state.level);
+        toast('{{No take at level |No hay una versión en el nivel }}' + state.level);
         return;
       }
       if (state.mode === 'models') toggleModelVisibility(b.dataset.model);
@@ -4662,7 +4689,7 @@
         return;
       }
       if (act.dataset.act === 'prompt') {
-        copyText(promptTextFor(cell), act, 'Prompt copied');
+        copyText(promptTextFor(cell), act, '{{Prompt copied|Prompt copiado}}');
         return;
       }
       if (act.dataset.act === 'html') {
@@ -4690,7 +4717,7 @@
         return;
       }
       const copyBtn = e.target.closest('.panel-copy');
-      if (copyBtn) copyText(panel.dataset.raw || '', copyBtn, 'Source copied');
+      if (copyBtn) copyText(panel.dataset.raw || '', copyBtn, '{{Source copied|Código copiado}}');
     });
     document.addEventListener('keydown', e => {
       const tag = e.target && e.target.tagName;
@@ -4843,7 +4870,7 @@
           console.error(err);
           return;
         }
-        document.getElementById('frames').innerHTML = '<p class="empty">Could not load catalog.json.</p>';
+        document.getElementById('frames').innerHTML = '<p class="empty">{{Could not load catalog.json.|No se pudo cargar catalog.json.}}</p>';
         hideLoader(++stageToken);
       });
   </script>
