@@ -1927,18 +1927,6 @@
       button, select, .drawer, .toast, .tip, .frames, .film, .film-text, .pick-caret { transition: none; }
       button:active { scale: 1; }
     }
-    .brand { flex-wrap: wrap; }
-    .brand .site-language { color: #aaa; margin: -4px auto -6px; }
-    @media (min-width: 901px) {
-      .app:not(.film-compact) .site-language { flex-basis: 100%; }
-      .film-compact .site-language { flex-direction: column; }
-      .film-compact .site-language a { justify-content: center; width: var(--control); }
-      .film-compact .site-language span { transform: rotate(90deg); }
-    }
-    @media (max-width: 900px) {
-      .brand { flex-wrap: nowrap; }
-      .brand .site-language { margin: 0; order: -1; }
-    }
     @media (max-width: 520px) {
       .app:not(.film-compact) #nav .icon { display: block; }
       #nav .report-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -1959,6 +1947,14 @@
         <button type="button" class="tools-toggle" popovertarget="tools" aria-label="Opciones de vista" data-tip="Filtros, diseño y atajos">
           <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 5h4m4 0h8M1 13h8m4 0h4"/><circle cx="7" cy="5" r="2"/><circle cx="11" cy="13" r="2"/></svg>
         </button>
+      </div>
+      <nav class="report-group" id="nav" aria-label="Vista">
+        <button type="button" class="report-btn" data-nav="single" data-icon="single" data-tip="Una versión"><span class="report-label">Una</span></button>
+        <button type="button" class="report-btn" data-nav="models" data-icon="stack" data-tip="Todos los modelos en este nivel"><span class="report-label">Modelos</span></button>
+        <button type="button" class="report-btn" data-nav="ladder" data-icon="steps" data-tip="Un modelo en los niveles A, B y C"><span class="report-label">ABC</span></button>
+        <button type="button" class="report-btn" data-nav="compare" data-icon="compare" data-tip="Compará versiones lado a lado" aria-label="Comparar"><span class="report-label">Comparar</span></button>
+      </nav>
+      <div id="tools" popover="auto">
         <nav class="site-language" aria-label="Idioma"><a href="/" lang="en" hreflang="en" aria-label="English">EN</a><span aria-hidden="true">/</span><a href="/es/" lang="es" hreflang="es" aria-label="Español" aria-current="page">ES</a></nav>
 <script>
 {
@@ -1972,14 +1968,6 @@
   }
 }
 </script>
-      </div>
-      <nav class="report-group" id="nav" aria-label="Vista">
-        <button type="button" class="report-btn" data-nav="single" data-icon="single" data-tip="Una versión"><span class="report-label">Una</span></button>
-        <button type="button" class="report-btn" data-nav="models" data-icon="stack" data-tip="Todos los modelos en este nivel"><span class="report-label">Modelos</span></button>
-        <button type="button" class="report-btn" data-nav="ladder" data-icon="steps" data-tip="Un modelo en los niveles A, B y C"><span class="report-label">ABC</span></button>
-        <button type="button" class="report-btn" data-nav="compare" data-icon="compare" data-tip="Compará versiones lado a lado" aria-label="Comparar"><span class="report-label">Comparar</span></button>
-      </nav>
-      <div id="tools" popover="auto">
       <div class="view-tools">
         <div class="pick" id="filter-pick" data-keep-open="true">
           <button type="button" class="pick-btn" aria-label="Filtros" aria-haspopup="dialog" aria-expanded="false" aria-controls="filter-panel">
